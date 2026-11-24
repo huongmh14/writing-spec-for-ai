@@ -13,7 +13,7 @@ Output: ONE proposal file per `templates/doc-design-proposal.md`, saved in the s
 ## 1. Fill the proposal from survey results
 
 - Section 1 (current state): copy the survey table, keep evidence columns verbatim.
-- Section 2 (levels, profile, packs): choose **Profile** (`S/M/L` per [`profiles.md`](../../profiles.md)), keep only level 1–2 components with signals (added on signal; Level 0 always required — [glossary](../../references/glossary.md)) (`CONSTRAINTS.md`, `DESIGN-xx`, `verify-<app>`…), choose **Packs** by signal among the 8 packs (`PK-API`, `PK-AUTH`, `PK-RELEASE`, `PK-DB`, `PK-OBS`, `PK-FE`, `PK-JOB`, `PK-AGENT`).
+- Section 2 (levels, profile, packs): choose **Profile** (`S/M/L` per [`profiles.md`](../../profiles.md)), keep only level 1–2 components with signals (added on signal; Level 0 always required — [glossary](../../references/glossary.md)) (`CONSTRAINTS.md`, `DESIGN-xx`, `verify-<app>`, `docs/features.json` when CI, headless or multi-session agent runs must read AC status…), choose **Packs** by signal among the 8 packs (`PK-API`, `PK-AUTH`, `PK-RELEASE`, `PK-DB`, `PK-OBS`, `PK-FE`, `PK-JOB`, `PK-AGENT`).
 - Section 3 (file tree): every file marked Create / Edit / Move / Delete — if the repo already has docs, prefer edit/move, never create a second copy.
 - Section 4 (`AGENTS.md` & `CONSTRAINTS.md` content): pre-write key values — commands, 3 boundary tiers, DoD, conditional context pointers activated at sentence start (**conditional pointer**, `C24`), base/profile/pack declaration line.
 - Section 7 (enforcement/hooks/skills): only propose when signaled; note which rules can become `CONSTRAINTS.md` checks.

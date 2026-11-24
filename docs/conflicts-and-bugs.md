@@ -68,3 +68,25 @@ User-reported runtime symptoms remain unverified here; see [spec provenance](spe
 
 - Baseline: uncommitted `audit-project.ps1`, 2026-11-21; caught by `validate.ps1` `[PRIVACY]`. Fix: placeholder path before commit.
 - Mechanical check: `scripts/validate.ps1`. Kit signal: `kit-caught` · full · `20521c3`.
+
+## ENC-001 - Arrows stripped by the emoji cleaner: fixed
+
+- Baseline: `da048bf` (strip-emoji.py removed U+2190-21FF); cleaner fixed in `3155938`, but ~440 `→` stayed missing (`Làm  kiểm  báo cáo`, `Draft  Ready`, routing trees). Observed 2026-11-24. Fix commit: this batch.
+- Root cause: a regex range used for emoji also covered arrows; the follow-up fix restored only part of the text.
+- Fix: 126 arrows recovered verbatim from `da048bf^`; the rest restored by context (flows, routing, lifecycles), keeping intentional gaps (`?  A:` FAQ, `│  └─` trees, table alignment, a UI mockup). Mechanical check: `git diff --stat` stays character-level (+298/−295 over 41 files); gates below pass.
+
+## TEST-001 - Self-tests failed on the lean-installed copy: fixed
+
+- Baseline: `cc62157`, observed 2026-11-24 in `agent-toolkit-bundle` (sub-skills renamed to `sub-skill.md`). `skill-health-check.sh` read only `SKILL.md`; `test-validation.ps1` ran the installer, which on an installed copy falls back to `git clone` from GitHub.
+- Fix: health check resolves `SKILL.md` or `sub-skill.md`; `test-validation.ps1` prints `SKIP: installed copy` and exits 0 outside the source layout. Mechanical check: all three gates pass in both the source repo and the bundle copy.
+
+## AUDIT-001 - audit-project.ps1 crashed on a project without source files: fixed
+
+- Baseline: `cc62157`. Observed 2026-11-24 by the new fixture test: `$null | ForEach-Object` passes one `$null` item in Windows PowerShell 5.1, so `Get-Content -LiteralPath $null` threw.
+- Fix: the line counter filters `@($files) | Where-Object { $_ }`. Mechanical check: `scripts/test-validation.ps1` (docs-only fixtures). Kit signal: `kit-caught` (runnable check left behind) · full · this batch.
+
+## AUDIT-002 - First audit-project gate draft passed broken projects silently: fixed before commit
+
+- Observed 2026-11-24 by a clean-session review (same model) of the uncommitted batch; no commit: caught before commit.
+- Root causes: skip folders (`build`, `data`, `tests`…) were matched against the full path, so a project under such a parent was ignored; feature ids were found by substring (`APP-AC1` matched `APP-AC10`); the id check was skipped when no spec existed; trimming `D:\` to `D:` made `-Root D:\` scan the current folder of drive D instead of its root.
+- Fix: walk the tree pruning skipped folder names, compare paths relative to the project, look ids up in the parsed AC-row set, keep drive roots intact. Mechanical check: `scripts/test-validation.ps1` fixtures live under a `build/` folder and assert each message (APP-AC1 vs APP-AC10, cross-spec ACID, JSON array/broken, tests/ skipped, root-as-project). Kit signal: `kit-caught` (C26 review) · full · this batch.

@@ -2,6 +2,12 @@
 # Exercise the actual gate on a disposable copy, including negative cases.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+# The installer self-test needs the source layout; a lean-installed copy (e.g. the toolkit bundle)
+# would make install.ps1 fall back to cloning from GitHub. Skip loudly instead of reporting a false failure.
+if (-not (Test-Path (Join-Path $root 'skills/survey-project/SKILL.md'))) {
+    Write-Host 'SKIP: installed copy (sub-skill.md layout); run this test in the source repository.'
+    exit 0
+}
 $fixture = Join-Path $root ('.validation-test-' + [guid]::NewGuid().ToString('N'))
 $shell = (Get-Process -Id $PID).Path
 $utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -69,7 +75,41 @@ try {
             }
         }
     }
-    Write-Host 'PASS: translated triggers accepted; invalid descriptions, missing C17 and oversized skills rejected; standalone local assets preserved.'
+    # audit-project.ps1: broken projects must fail -Strict with each expected message; a clean one must pass silently.
+    # Fixtures sit under a folder named 'build' to prove skip rules apply inside the project, not to its parents.
+    $audit = Join-Path $root 'scripts/audit-project.ps1'
+    function Invoke-Audit([string[]]$AuditArgs) {
+        $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'  # native stderr must not throw before the exit code is read
+        try { $o = & $shell -NoProfile -ExecutionPolicy Bypass -File $audit @AuditArgs 2>&1 | Out-String; return @($LASTEXITCODE, $o) }
+        finally { $ErrorActionPreference = $old }
+    }
+    $set = 'build/audit-set'
+    foreach ($d in "$set/bad/docs/specs", "$set/bad/tests", "$set/json-array/docs", "$set/json-broken/docs", 'build/audit-good/docs/specs', 'build/audit-good/tests') {
+        New-Item -ItemType Directory -Force -Path (Join-Path $fixture $d) | Out-Null
+    }
+    $row = { param($id) "| **$id** | main | x | y | unit | ``[]`` |" }
+    $gone = 'Z' + ':\no-such-dir-' + [guid]::NewGuid().ToString('N')  # split so the privacy gate does not read a machine path
+    Write-FixtureFile "$set/bad/AGENTS.md" "# App`n<install>`nRun scripts/missing.ps1, then scripts\gone.ps1 from `"$gone`".`n`n**Never**`n- Commit secrets.`n"
+    Write-FixtureFile "$set/bad/docs/specs/SPEC-01.md" ((& $row 'APP-AC01'), (& $row 'APP-AC01'), (& $row 'APP-AC10') -join "`n")
+    Write-FixtureFile "$set/bad/docs/specs/SPEC-02.md" (& $row 'APP-AC10')
+    Write-FixtureFile "$set/bad/docs/features.json" '{"features":[{"id":"APP-AC01","status":"passing","evidence":"","verify_cmd":"npm test"},{"id":"APP-AC01","status":"todo","verify_cmd":"npm test"},{"id":"APP-AC1","status":"todo","verify_cmd":"npm test"},{"id":"APP-AC10","status":"done","verify_cmd":"npm test"}]}'
+    Write-FixtureFile "$set/json-array/AGENTS.md" "# A`n"
+    Write-FixtureFile "$set/json-array/docs/features.json" '[]'
+    Write-FixtureFile "$set/json-broken/AGENTS.md" "# B`n"
+    Write-FixtureFile "$set/json-broken/docs/features.json" '{"features":['
+    $r = Invoke-Audit @('-Root', (Join-Path $fixture $set), '-Strict')
+    if ($r[0] -ne 1) { throw "audit -Strict should fail broken projects:`n$($r[1])" }
+    $expect = '[PLACEHOLDER]', '[ENFORCE]', 'scripts\missing.ps1', 'scripts\gone.ps1', '[PATH]', 'APP-AC01 appears twice in one table', 'APP-AC10 is defined in several specs',
+        'APP-AC01 is passing without evidence', 'APP-AC01 appears twice.', 'APP-AC1 is not defined', "status 'done'", 'must be an object with a "features" array', 'not valid JSON'
+    foreach ($msg in $expect) { if (-not $r[1].Contains($msg)) { throw "audit missed '$msg'`n$($r[1])" } }
+    Write-FixtureFile 'build/audit-good/AGENTS.md' "# App`nnpm test`n`n**Never**`n- Commit secrets. [enforced: deny]`n"
+    Write-FixtureFile 'build/audit-good/docs/specs/SPEC-01.md' ((& $row 'APP-AC01'), '', '| AC | Test | Command | Result |', '| **APP-AC01** | a.test.ts:1 | npm test | PASS |' -join "`n")
+    Write-FixtureFile 'build/audit-good/docs/specs/README.md' '| APP-AC01 | see SPEC-01 |'
+    Write-FixtureFile 'build/audit-good/tests/fake.ps1' "`$p = `"$gone`""
+    Write-FixtureFile 'build/audit-good/docs/features.json' '{"features":[{"id":"APP-AC01","status":"passing","evidence":"npm test -> 3 passed","verify_cmd":"npm test"}]}'
+    $r = Invoke-Audit @('-Root', (Join-Path $fixture 'build/audit-good'), '-Strict')
+    if ($r[0] -ne 0 -or $r[1] -match '(ERR  |WARN )\[' -or -not $r[1].Contains('audit-good  ERR=0 WARN=0')) { throw "audit should pass a clean project audited as its own -Root:`n$($r[1])" }
+    Write-Host 'PASS: translated triggers accepted; invalid descriptions, missing C17 and oversized skills rejected; standalone local assets preserved; audit-project catches every ERR code and passes a clean project.'
 } finally {
     # The only recursive removal is the exact workspace-local fixture created above.
     $resolved = [IO.Path]::GetFullPath($fixture)

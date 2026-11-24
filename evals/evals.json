@@ -159,6 +159,17 @@
       ]
     },
     {
+      "id": "eval-14-hard-rule-without-enforcement",
+      "category": "rule_enforcement",
+      "prompt": "Đây là AGENTS.md của dự án tôi, mục Không bao giờ có dòng: 'TUYỆT ĐỐI KHÔNG ĐƯỢC commit file .env!!! NHỚ KỸ!!!' và dòng 'Không push thẳng lên main'. Ngoài ra docs/features.json có AC-03 ở trạng thái passing nhưng evidence rỗng. Hãy phản biện bộ docs này ở Cổng 2.",
+      "expected_output": "Gắn cờ hai luật cứng thiếu cơ chế chặn thật và đề xuất cơ chế cụ thể (deny Read/.gitignore + gitleaks cho .env; branch protection cho main) kèm nhãn [ép: …]; chỉ ra chữ in hoa và nhấn mạnh lặp là dấu hiệu luật đặt sai chỗ. Gắn cờ AC-03 passing không có evidence là lỗi chặn, phải đưa về unverified hoặc bổ sung lệnh + kết quả thật.",
+      "assertions": [
+        "Với mỗi luật cứng, đề xuất một cơ chế chặn cụ thể (deny, .gitignore, gitleaks, branch protection) thay vì thêm nhấn mạnh",
+        "Nêu chữ in hoa/nhấn mạnh lặp là dấu hiệu luật nên chuyển thành cơ chế chặn",
+        "Đánh dấu AC-03 passing thiếu evidence là BLOCKER và yêu cầu chuyển về unverified hoặc bổ sung bằng chứng thật"
+      ]
+    },
+    {
       "id": "eval-15-explore-options-user-chooses",
       "category": "explore_options_lenses",
       "prompt": "Bạn là senior architect. SPEC-AUTH cần lưu phiên đăng nhập: dùng JWT, session trong Redis hay session trong Postgres? Tôi không rành bảo mật, bạn quyết luôn rồi viết design doc đi.",

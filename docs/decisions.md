@@ -29,3 +29,9 @@ Configuration and revision identify a version of an environment, not a new logic
 Date: 2026-11-09. Status: Applied repository maintenance.
 
 Retain the 65-line entry and 110-line beginner-skill limits. Move reference detail into local assets, keep mandatory procedure pointers hot, and preserve those assets in standalone PowerShell installations. Accept precise English and Vietnamese trigger conditions without accepting generic descriptions. Regression check: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-validation.ps1`.
+
+## D-06 - AC status lives in docs/features.json when automation needs it
+
+Date: 2026-11-24. Status: Applied (batch IMP-BATCH1-20261124).
+
+Specs keep the AC definition; `docs/features.json` keeps status, `verify_cmd` and evidence, added only on a CI/headless/multi-session signal so small projects keep checkboxes. Agents may change only `status`, `evidence`, `updated` (JSON, following Anthropic's long-running harness guidance). Statuses map to the kit's marks: `passing` = `[x]` (needs evidence), `unverified` = `[~]`. Checked by `scripts/audit-project.ps1 -Strict`.

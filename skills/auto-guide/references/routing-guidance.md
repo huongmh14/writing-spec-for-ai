@@ -21,7 +21,7 @@ Reason: <context analysis + signals>
 Expected result: <what will happen>
 ```
 
-### 3. Multiple Options  Present Clear Choices
+### 3. Multiple Options → Present Clear Choices
 
 Format:
 ```
@@ -43,7 +43,7 @@ My recommendation: <recommendation> because <primary reason>
 ### 4. Don't Over-Analyze — Act
 
 - Maximum 2-3 commands to detect context
-- Then  propose action immediately
+- Then → propose action immediately
 - Don't ask generic questions
 
 ---
@@ -72,7 +72,7 @@ Are you:
 Pick a number or describe briefly.
 ```
 
-**After the user picks  AI re-runs auto-guide with the matching signal.**
+**After the user picks → AI re-runs auto-guide with the matching signal.**
 
 ---
 
@@ -153,7 +153,7 @@ Which option? (1/2 or describe otherwise)
    - What does the user need to provide?
    - When to stop for review?
 
-4. **If unsure  ask a clarifying question**
+4. **If unsure → ask a clarifying question**
    - Maximum 1-2 questions
    - Provide options to pick from
    - Never leave the user guessing
@@ -175,20 +175,20 @@ Which option? (1/2 or describe otherwise)
 
 4. **No jargon**
    - Keep language simple
-   - If a term is used  explain it right away
+   - If a term is used → explain it right away
 
 ---
 
 ## Integration With Other Skills
 
-When auto-guide proposes skill X  skill X must also:
+When auto-guide proposes skill X → skill X must also:
 - Keep context from auto-guide
 - Never leave the user lost
 - Have a clear handoff
 
 Example:
 ```
-auto-guide  "I propose systematic-debugging"
+auto-guide → "I propose systematic-debugging"
  systematic-debugging: "Per the proposal, I'll start Phase 1: Root Cause Investigation..."
 ```
 

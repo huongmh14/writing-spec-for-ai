@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Status | Draft <!-- Draft  Ready  In progress  Done; or As-built (spec of existing code) --> |
+| Status | Draft <!-- Draft → Ready → In progress → Done; or As-built (spec of existing code) --> |
 | Phase | 1 |
 | Depends on | SPEC-… |
 | Related decisions | D-… |
@@ -11,12 +11,12 @@
 ## Short Read for Behavior Approval
 
 - **After the change, who can do what:** <one observable outcome>.
-- **Self-check example:** <input/action  expected result, pointing to AC-ID>. Prefer user-provided examples: if the AI writes both expectation and test, green only proves code matches the AI's expectation.
+- **Self-check example:** <input/action → expected result, pointing to AC-ID>. Prefer user-provided examples: if the AI writes both expectation and test, green only proves code matches the AI's expectation.
 - **Not done in first pass:** <adjacent behaviors excluded>.
 - **Unknowns & consequences:** <unproven items, impact, who/how to verify; or None>.
 - **User-decided part:** <behavior, scope, trade-offs>; technical details see sources below.
 - **Knowledge & technical decision explanation:** <see explanation card in §9; explains the mechanism clearly with real project data so readers understand and have a "Self-check" line runnable in ≤ 5 min>.
-- **Independent challenge report before presenting:** <Mode run: `Cross-model (<authoring model>  <challenging CLI model>)` or `Clean same-model session (spec-challenger — reason other model unavailable)` · Self-fixed: `...` · Not fixed / Needs user decision: `...` (hiding findings forbidden)>.
+- **Independent challenge report before presenting:** <Mode run: `Cross-model (<authoring model> → <challenging CLI model>)` or `Clean same-model session (spec-challenger — reason other model unavailable)` · Self-fixed: `...` · Not fixed / Needs user decision: `...` (hiding findings forbidden)>.
 - **Run authority:** `Ready` does not grant code authority; assigned batches live in `../progress.md`.
 
 ## 1. Goal
@@ -87,7 +87,7 @@ sequenceDiagram
 
 ## 6. Edge cases
 
-- <edge question>  XXX-AC0n | out of scope
+- <edge question> → XXX-AC0n | out of scope
 
 ## 7. Acceptance conditions & test matrix
 
@@ -119,9 +119,9 @@ sequenceDiagram
 **Concept / Decision 1:** `<Mechanism / constraint / technical decision name in this spec>` · Label: `<User decided | Verified | AI proposed | Unknown>`
 - **What it is (plain language + real project example):** <Explain in everyday words with 1 example using this project's actual table/API/screen names; never just English jargon or copied sample examples>
 - **Why it's required here (what breaks if removed?):** <Observable failure scenario on this project's data/users if this mechanism is skipped>
-- **How it runs in this project (Input  Processing  Output):** <2–3 short steps: what data enters, what transforms, what's returned>
+- **How it runs in this project (Input → Processing → Output):** <2–3 short steps: what data enters, what transforms, what's returned>
 - **Self-check in ≤ 5 min:** <Command or action + expected result, pointing to `AC-ID` so users verify themselves>
-- **Reference source & limits that can't be self-checked:** <Openable pointer + verbatim quote; security/payment/legal/personal-data areas  write "needs expert: <role>"; or "None">
+- **Reference source & limits that can't be self-checked:** <Openable pointer + verbatim quote; security/payment/legal/personal-data areas → write "needs expert: <role>"; or "None">
 
 ## 10. Operations guide <!-- optional; for operators, not REQ -->
 

@@ -14,8 +14,8 @@
 - "Where does data flow from API down to the database?"
 
 **Do NOT use when:**
-- You know the exact file to read  read it directly
-- You just need to grep a function/variable name  use grep
+- You know the exact file to read → read it directly
+- You just need to grep a function/variable name → use grep
 
 ---
 
@@ -92,7 +92,7 @@
 - Review Focus: edge cases to test
 
 **Do NOT use when:**
-- Small task (1-2 files, simple logic)  code directly
+- Small task (1-2 files, simple logic) → code directly
 
 ---
 
@@ -131,7 +131,7 @@
 - Simple specs per feature
 
 **Do NOT use when:**
-- Project >= 50 files  use writing-spec-for-ai
+- Project >= 50 files → use writing-spec-for-ai
 - A reasonable AGENTS.md already exists
 
 ---
@@ -152,9 +152,9 @@
 - Full `AGENTS.md` with boundaries, DoD, process
 - `CONSTRAINTS.md` if needed
 - `glossary.md`, `decisions.md`, full `specs/`
-- 3 review gates: proposal  challenge  doc test
+- 3 review gates: proposal → challenge → doc test
 
 **Do NOT use when:**
-- Small project < 50 files  use writing-spec-simple
+- Small project < 50 files → use writing-spec-simple
 
 ---

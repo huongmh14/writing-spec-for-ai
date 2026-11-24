@@ -3,14 +3,14 @@
 ## Quick Lookup
 
 **Ctrl+F your situation keyword:**
-- bug, error, fail  systematic-debugging
-- new here, don't understand, explore  explore
-- review, PR, branch  code-review
-- plan, requirements, spec  writing-plans
-- refactor, restructure  safe-refactor
-- test-first, TDD  tdd
-- new project, AGENTS.md  writing-spec-simple or writing-spec-for-ai
-- verify, check, done  verification-before-completion
+- bug, error, fail → systematic-debugging
+- new here, don't understand, explore → explore
+- review, PR, branch → code-review
+- plan, requirements, spec → writing-plans
+- refactor, restructure → safe-refactor
+- test-first, TDD → tdd
+- new project, AGENTS.md → writing-spec-simple or writing-spec-for-ai
+- verify, check, done → verification-before-completion
 
 ---
 
@@ -19,9 +19,9 @@ For detailed usage conditions and examples, read [skill details](references/skil
 
 ## When NOT to Use (cheat-sheet)
 
-- When you need auto-guidance  use `auto-guide` instead of cheat-sheet
-- When the skill is already decided  open that skill directly
-- When you need implementation details  cheat-sheet is only a lookup table
+- When you need auto-guidance → use `auto-guide` instead of cheat-sheet
+- When the skill is already decided → open that skill directly
+- When you need implementation details → cheat-sheet is only a lookup table
 
 ---
 
@@ -30,19 +30,19 @@ For detailed usage conditions and examples, read [skill details](references/skil
 ```
 Your situation?
  First time in project?
-   explore  (if no docs) writing-spec-simple or writing-spec-for-ai
+   explore → (if no docs) writing-spec-simple or writing-spec-for-ai
  Have a bug?
-   systematic-debugging  fix  verification-before-completion
+   systematic-debugging → fix → verification-before-completion
  Need to implement a feature?
-   Small task?  code  verification-before-completion
-   Large task?  writing-plans  execute  verification-before-completion
+   Small task? → code → verification-before-completion
+   Large task? → writing-plans → execute → verification-before-completion
  Need a review?
    code-review
  Need a refactor?
    safe-refactor
  Need tests?
-   Test-first?  tdd
-   E2E?  playwright
+   Test-first? → tdd
+   E2E? → playwright
  Need research?
    research / code-research / feature-research
  Need UI/UX?

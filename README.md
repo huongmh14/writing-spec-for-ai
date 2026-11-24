@@ -26,7 +26,7 @@ Turn any new or existing codebase into an evidence-backed, 3-gate specification 
 
 </div>
 
-**Unreleased design update (2026-10-25):** `Ready` approves requirements; execution follows the user's actual bounded assignment. Default to one spec and one verifiable task, run an independent/cross-model critique (`Writer  Codex / spec-challenger  Self-Fix`, `C26`), report evidence with a plain-language technical explanation, and stop. Honor explicitly assigned finite batches without repeated approval. Users review behavior and trade-offs; agents must source or verify technical claims and disclose unknowns (`C30–C31`). Each important claim carries one of four provenance labels — `Người dùng chốt` (user-decided), `Đã xác minh` (verified: one openable pointer + verbatim quote), `AI đề xuất` (AI-proposed), `Chưa biết` (unknown). Technical mechanisms and decisions come with a visible **Technical Explanation & Decision Card** (*Plain-language essence + example · Why needed / what breaks without it · Input  Process  Output flow · ≤ 5-minute runnable self-check · Source & expert boundary*) so users genuinely understand the technical concepts while verifying correctness through the observable self-check; security/payment/legal/personal-data areas are flagged "needs an expert". Kit terms and domain-pack mechanisms are explained in [references/glossary.md](references/glossary.md).
+**Unreleased design update (2026-10-25):** `Ready` approves requirements; execution follows the user's actual bounded assignment. Default to one spec and one verifiable task, run an independent/cross-model critique (`Writer → Codex / spec-challenger → Self-Fix`, `C26`), report evidence with a plain-language technical explanation, and stop. Honor explicitly assigned finite batches without repeated approval. Users review behavior and trade-offs; agents must source or verify technical claims and disclose unknowns (`C30–C31`). Each important claim carries one of four provenance labels — `Người dùng chốt` (user-decided), `Đã xác minh` (verified: one openable pointer + verbatim quote), `AI đề xuất` (AI-proposed), `Chưa biết` (unknown). Technical mechanisms and decisions come with a visible **Technical Explanation & Decision Card** (*Plain-language essence + example · Why needed / what breaks without it · Input → Process → Output flow · ≤ 5-minute runnable self-check · Source & expert boundary*) so users genuinely understand the technical concepts while verifying correctness through the observable self-check; security/payment/legal/personal-data areas are flagged "needs an expert". Kit terms and domain-pack mechanisms are explained in [references/glossary.md](references/glossary.md).
 
 Read the [research and primary sources](references/research-controlled-execution.md), [before/after walkthrough](references/controlled-spec-demo.md), and [updated spec template](templates/docs/specs/_template.md). Markdown guides behavior; tool permissions and sandboxes provide enforcement.
 
@@ -36,7 +36,7 @@ Read the [research and primary sources](references/research-controlled-execution
 
 Most AI-assisted projects fail in one of two ways: either the agent jumps straight into writing code based on unverified assumptions, or humans write a 1,500-line `AGENTS.md` that rots within two weeks and burns context window tokens on every turn.
 
-`writing-spec-for-ai` gives your AI coding agent a disciplined engineering workflow: **Survey  Propose  Clarify  Write Specs  Adversarial Self-Review  Clean-Room Dry-Run  Tracer-Bullet Plan  Code**.
+`writing-spec-for-ai` gives your AI coding agent a disciplined engineering workflow: **Survey → Propose → Clarify → Write Specs → Adversarial Self-Review → Clean-Room Dry-Run → Tracer-Bullet Plan → Code**.
 
 | Without `writing-spec-for-ai` | With `writing-spec-for-ai` |
 |:--- |:--- |
@@ -56,7 +56,7 @@ Most AI-assisted projects fail in one of two ways: either the agent jumps straig
 <tr>
 <td width="50%" valign="top">
 
-###  8-Step Workflow with 3 Approval Gates
+### 8-Step Workflow with 3 Approval Gates
 The main orchestrator coordinates **9 specialized sub-skills** and **3 clean-context subagents** across three mandatory human checkpoints:
 1. **Gate 1 — Doc Design Proposal**: Approve the Profile (`S / M / L`), Packs (`PK-*`), Capability Map (`Depends on` + `Build Order`), and file tree before any docs are generated.
 2. **Gate 2 — Adversarial Checklist Review**: `spec-challenger` audits generated files in a fresh context (`ARTIFACT + CONTRACT` only) against EARS syntax, line budgets, and broken links.
@@ -65,7 +65,7 @@ The main orchestrator coordinates **9 specialized sub-skills** and **3 clean-con
 </td>
 <td width="50%" valign="top">
 
-###  3-Tier Reusable Base Kit (`Core` · `8 Packs` · `Profiles`)
+### 3-Tier Reusable Base Kit (`Core` · `8 Packs` · `Profiles`)
 Stop copy-pasting boilerplate rules between repositories:
 - **Core (`C01–C31`)**: 31 universal rules (progressive disclosure, EARS, Floor Guard & Ratchets, Context Pointers, Official Source Citations, Adversarial Doubt, Ceiling Markers, Visual Direction & Option Cards, Visible Test Ledger).
 - **8 Domain Packs (`packs/PK-*.md`)**: `PK-API`, `PK-AUTH`, `PK-RELEASE`, `PK-DB`, `PK-OBS`, `PK-FE`, `PK-JOB`, `PK-AGENT`.
@@ -76,7 +76,7 @@ Stop copy-pasting boilerplate rules between repositories:
 <tr>
 <td width="50%" valign="top">
 
-###  Deep Modules, Tracer Bullets & Verification Harnesses
+### Deep Modules, Tracer Bullets & Verification Harnesses
 - **Evidence-Based Frontier Interviews**: `propose-doc-design` states `HYPOTHESIS + EVIDENCE + GAPS` and asks at most three questions about observable behavior, scope and trade-offs. Technical details can be delegated and verified.
 - **Deep Modules & Design It Twice (`write-design-doc`)**: Enforces high interface depth, explicit test seams, and official framework documentation citations (`C25`).
 - **Tracer-Bullet Task Graphs (`plan-tasks`) & Runtime Verification (`generate-verify-harness`)**: Slice approved specs into parallelizable vertical slices (`Blocked by`) and generate `.agents/skills/verify-<app>/SKILL.md` harnesses.
@@ -84,7 +84,7 @@ Stop copy-pasting boilerplate rules between repositories:
 </td>
 <td width="50%" valign="top">
 
-###  Universal Multi-Agent Compatibility
+### Universal Multi-Agent Compatibility
 Works natively out of the box across modern AI IDEs and CLI agents:
 - **Google Antigravity** (`~/.gemini/config/skills/`)
 - **Claude Code** (`~/.claude/skills/`, `~/.claude/agents/`, `.claude-plugin`)
@@ -179,7 +179,7 @@ Use skill writing-spec-for-ai to survey this repository and design the AI docume
 | **`plan-tasks`** | Step 7.5: Break an approved spec into a DAG of Tracer-Bullet vertical slices (`Blocked by` + ready tasks) | *"Use `plan-tasks` to break `SPEC-auth` into tracer-bullet implementation tasks."* |
 | **`generate-verify-harness`** | Generate a project-local `.agents/skills/verify-<app>/SKILL.md` runtime verification skill | *"Use `generate-verify-harness` to create an automated verification skill for this app."* |
 | **`explore-options`** | Any decision with ≥ 2 viable, hard-to-reverse options: 2–4 genuinely different options from signal-selected lenses (`references/lenses.md`), one critique round, comparison table — the user chooses, recorded as `D-xx` | *"Use `explore-options` to compare session storage approaches for SPEC-auth."* |
-| **`change-spec`** | Manage spec evolution: new sub-spec vs. `CHG-xx` delta proposal & `P-xx  D-xx` | *"Use `change-spec` to update `SPEC-upload` rate limits from 100/m to 500/m."* |
+| **`change-spec`** | Manage spec evolution: new sub-spec vs. `CHG-xx` delta proposal & `P-xx → D-xx` | *"Use `change-spec` to update `SPEC-upload` rate limits from 100/m to 500/m."* |
 
 ---
 
@@ -202,7 +202,7 @@ flowchart TD
 
 ---
 
-## 3-Tier Base Kit (`Core`  `Packs`  `Profiles`)
+## 3-Tier Base Kit (`Core` → `Packs` → `Profiles`)
 
 ### 1. Tier 1 — Core Rules (`C01–C31`)
 31 universal rules inherited by every project (documented in [`references/base-kit.md`](./references/base-kit.md)):
@@ -210,7 +210,7 @@ flowchart TD
 - **Execution, Safety & Hygiene (`C12–C22`)**: 3-tier boundaries, DoD, 3 error-handling laws (`C15`), `.env.example` + `config.md` + zero personal agent settings in git (`C16`), last-verified dates on gotchas (`C18`), side-effect verification for operational commands (`C19`), stack change as atomic change (`C20`), and multi-agent placement (`C21–C22`).
 - **Quality Bar, Context, Epistemics & Human-in-the-Loop Visibility (`C23–C29`)**:
   - **`C23` Floor Guard & Ratchets**: Ban new `@ts-ignore`/`eslint-disable`/`# noqa`/`.skip` suppressions or threshold weakening; enforce baseline ratchets (`must not fall`) and expiring exceptions (`Owner` + `Expires ≤ 90d`) via [`templates/CONSTRAINTS.md`](./templates/CONSTRAINTS.md).
-  - **`C24` Context Pointers & Positive Framing**: Front-load trigger conditions (*"When touching X  read Y"*) on every pointer line in `AGENTS.md`.
+  - **`C24` Context Pointers & Positive Framing**: Front-load trigger conditions (*"When touching X → read Y"*) on every pointer line in `AGENTS.md`.
   - **`C25` Official Source Citations & Retrieval Safety**: Verify framework APIs against official docs for the manifest's major version; treat external fetched content as untrusted data.
   - **`C26` Fresh-Context Adversarial Doubt**: Audit artifacts in an isolated context (`ARTIFACT + CONTRACT` only, stripping author conclusions).
   - **`C27` Deliberate Simplification Ceiling Marker**: Mark intentional simplifications (`in-memory lock`, $O(n^2)$ scan) with `ceiling: <limit + upgrade path>`.

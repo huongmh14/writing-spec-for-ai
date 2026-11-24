@@ -17,7 +17,7 @@ Single place for renameable names.
 
 ## Proposals (not yet decided)
 
-When done or decided  convert to D-xx and delete the row here. Proposals without evidence don't become decisions just because another AI agrees; only ask the user about consequences they can decide. Labels: `AI proposed` (1-line reason + consequence if wrong) or `Unknown` (how to verify + who + blocked part).
+When done or decided → convert to D-xx and delete the row here. Proposals without evidence don't become decisions just because another AI agrees; only ask the user about consequences they can decide. Labels: `AI proposed` (1-line reason + consequence if wrong) or `Unknown` (how to verify + who + blocked part).
 
 | ID | Issue / unknown | Proposal & origin label | How to verify / owner | Blocked part |
 |---|---|---|---|---|

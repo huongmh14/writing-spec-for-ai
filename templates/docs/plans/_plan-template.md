@@ -6,7 +6,7 @@ Cập nhật: YYYY-MM-DD. Spec: SPEC-… (Ready). Thiết kế: <link>. Quyết 
 
 ## 1. Đồ thị task & lát cắt dọc
 
-<!-- Lát cắt dọc (Tracer Bullet — Hunt & Thomas, *The Pragmatic Programmer*): mỗi task đi xuyên đủ các tầng để ra một hành vi demo được, dự kiến khoảng 5 file. Sửa hàm chung/caller cần thiết trong cùng hành vi được phép; ghi tác động. Thay đổi diện rộng dùng Expand  Migrate  Contract (Mở rộng  Chuyển dữ liệu, gồm bước kiểm chứng  Thu gọn). "Task sẵn sàng" = task không còn bị chặn; chỉ thể hiện phụ thuộc, không là quyền chạy song song. -->
+<!-- Lát cắt dọc (Tracer Bullet — Hunt & Thomas, *The Pragmatic Programmer*): mỗi task đi xuyên đủ các tầng để ra một hành vi demo được, dự kiến khoảng 5 file. Sửa hàm chung/caller cần thiết trong cùng hành vi được phép; ghi tác động. Thay đổi diện rộng dùng Expand → Migrate → Contract (Mở rộng → Chuyển dữ liệu, gồm bước kiểm chứng → Thu gọn). "Task sẵn sàng" = task không còn bị chặn; chỉ thể hiện phụ thuộc, không là quyền chạy song song. -->
 
 | Mã Task | Tên hành vi đầu-cuối (hoặc bước Expand/Migrate/Contract) | REQ / AC nghiệm thu | `Blocked by` | Song song (task sẵn sàng) | Nhánh / PR | Trạng thái |
 |---|---|---|---|---|---|---|

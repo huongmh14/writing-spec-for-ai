@@ -5,7 +5,7 @@
 ## Bản đọc ngắn
 
 - **Kết quả đầu tiên:** <ai làm gì, thấy kết quả nào>.
-- **Ví dụ nghiệm thu:** <thao tác  kết quả; trỏ AC dự kiến>.
+- **Ví dụ nghiệm thu:** <thao tác → kết quả; trỏ AC dự kiến>.
 - **Giới hạn lần đầu:** <một spec/lát cắt; phần sau giữ ở bản đồ, chưa viết chi tiết>.
 - **Điều chưa biết:** <ảnh hưởng, cách xác minh, người phụ trách>.
 - **Bạn duyệt:** <hành vi/phạm vi/đánh đổi>; AI chịu trách nhiệm kiểm chứng kỹ thuật; mọi khái niệm hoặc quyết định kỹ thuật AI đưa vào sẽ kèm **Thẻ giải thích kỹ thuật** (giải thích rõ bản chất + lý do + luồng chạy để bạn hiểu, kèm dòng "Tự kiểm trong ≤ 5 phút"). Duyệt bản đồ chưa cấp quyền chạy các spec.
@@ -60,13 +60,13 @@ docs/changes/                     # mức 1, brownfield
 ## 4. Nội dung dự kiến của AGENTS.md & CONSTRAINTS.md
 
 - **Lệnh (gồm lệnh chạy 1 test):**
-- **Con trỏ có điều kiện ("Khi chạm X  đọc Y"):**
+- **Con trỏ có điều kiện ("Khi chạm X → đọc Y"):**
 - [x] **Luôn (đánh dấu `ceiling:` khi cố ý chọn giải pháp đơn giản có giới hạn):**
 - (warning) **Hỏi trước:**
 - (blocked) **Không bao giờ (không hạ chuẩn âm thầm):**
 - **DoD & Sàn `CONSTRAINTS.md`:**
 - **File mẫu để bắt chước:**
-- **Luật chuyển xuống phạm vi:** <thư mục  luật>
+- **Luật chuyển xuống phạm vi:** <thư mục → luật>
 
 ## 5. Định hướng bằng hình, bản đồ năng lực & spec dự kiến
 
@@ -128,5 +128,5 @@ flowchart LR
 <!-- Chỉ hỏi tối đa 3 câu người dùng quyết được trên Frontier: hành vi/phạm vi/chi phí. Chi tiết kỹ thuật dễ đảo ngược có thể uỷ quyền; phần chưa có chuyên môn thì cần kiểm chứng, không bắt người dùng đoán. -->
 
 1. **[CẦN LÀM RÕ]** <Câu hỏi 1>
-   -  **Đề xuất (`GUESS`):** <Phương án khuyến nghị + lý do>
+   - **Đề xuất (`GUESS`):** <Phương án khuyến nghị + lý do>
    - **Hệ quả nếu chọn khác:** <…>

@@ -13,8 +13,8 @@ Spec/luật: SPEC-…, AGENTS.md mục …
 
 ## Các bước
 
-<!-- Độ tự do: thao tác dễ vỡ (migration, xoá, phát hành)  lệnh chính xác/script, không để agent tự chế.
-Việc cần phán đoán (review, thiết kế)  nguyên tắc + ví dụ. -->
+<!-- Độ tự do: thao tác dễ vỡ (migration, xoá, phát hành) → lệnh chính xác/script, không để agent tự chế.
+Việc cần phán đoán (review, thiết kế) → nguyên tắc + ví dụ. -->
 
 1. <lệnh/thao tác cụ thể, đường dẫn thật>
 2.
@@ -27,6 +27,6 @@ Việc cần phán đoán (review, thiết kế)  nguyên tắc + ví dụ. -->
 
 <!-- Sửa code đụng tới một gotcha thì sửa/xoá gotcha đó trong cùng PR. Gotcha sai còn hại hơn không có. -->
 
-- <triệu chứng>  <nguyên nhân>  <cách tránh> · kiểm lần cuối YYYY-MM-DD
+- <triệu chứng> → <nguyên nhân> → <cách tránh> · kiểm lần cuối YYYY-MM-DD
 
 <!-- Kỹ năng chung (TDD, debug, review): gọi tên skill global, không chép lại. -->

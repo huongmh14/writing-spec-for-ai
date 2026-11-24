@@ -10,7 +10,7 @@ Inherited from `writing-spec-for-ai/references/base-kit.md`, keeping the 19 most
 | C03 | AI authority by spec status | `Draft`: no code. `Ready`: may code. `Done`: no edits unless spec updated |
 | C04 | Simple ID scheme | `SPEC-001`, `AC-1`. Test function name contains `AC-ID`. Commit tagged `[SPEC-001]` |
 | C05 | AC status | `[]` not met. `[x]` met with test evidence. `[~]` unverified |
-| C11 | What changed, which file | New feature/command  `AGENTS.md`. Behavior change  `SPEC-xxx.md`. Bug/conflict  `conflicts-and-bugs.md` |
+| C11 | What changed, which file | New feature/command → `AGENTS.md`. Behavior change → `SPEC-xxx.md`. Bug/conflict → `conflicts-and-bugs.md` |
 | C12 | 3-tier boundaries | [x] Always: run tests, DoD. (warning) Ask: schema change, new dependency. (blocked) Never: leak secrets, force push |
 | C13 | Definition of Done (DoD) | Green tests + AC evidence table (`C29`) + docs updated |
 | C14 | Commit convention | `type(scope): description [SPEC-001]` |
@@ -20,7 +20,7 @@ Inherited from `writing-spec-for-ai/references/base-kit.md`, keeping the 19 most
 | C21 | Files in the right place | `AGENTS.md` at repo root. Specs in `docs/specs/`. Decisions in `docs/decisions.md` |
 | C22 | Test docs before code | Run 1-2 sample tasks to verify docs before mass coding |
 | C23 | No silent lowering of standards | Never add `@ts-ignore`, `eslint-disable`, or delete asserts just to force green tests |
-| C24 | Conditional pointers | Write as *"When touching X  read Y"* at the start of a sentence in `AGENTS.md` |
+| C24 | Conditional pointers | Write as *"When touching X → read Y"* at the start of a sentence in `AGENTS.md` |
 | C25 | Cite official sources | Check official framework/library docs, never guess APIs |
 | C29 | Visible test evidence | Output an `AC / Input / Output / Mock` table when reporting passing tests |
 | C30 | Execution authority & Ask when vague | Write 1 doc file per turn then stop for approval; ask when requirements are vague, never fabricate |

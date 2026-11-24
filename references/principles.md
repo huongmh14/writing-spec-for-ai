@@ -49,7 +49,7 @@ flowchart TD
 
 **Traceability chain:** `D-xx → XXX-Rnn → XXX-ACnn → test name → commit [SPEC-XXX] → PR → progress`.
 
-**Source-of-truth order:** the canonical definition is **source-of-truth order** (`C01`) in [base-kit.md §3](base-kit.md); it is not copied here.
+**Source-of-truth order:** the canonical definition is **source-of-truth order** (`C01 source-of-truth-order`) in [base-kit.md §3](base-kit.md); it is not copied here.
 
 ---
 
@@ -62,7 +62,7 @@ flowchart TD
 | 0.1 | **Self-check commands, at the top of the file** | Full install/build/test/lint/dev with flags + a **run-1-test command** | The agent proves the code runs by itself; running 1 test is faster than the whole suite |
 | 0.2 | **Context + concrete stack + level 1–2 map** | "NestJS 12 + Prisma + PostgreSQL 15", a 1–2 level directory tree with roles | "A React project" is too vague; a detailed tree goes stale fast |
 | 0.3 | **Source-of-truth order + stop when ambiguous** | A priority table; "when ambiguous, stop, state what is unclear, propose options"; outside skills lose | Against fabricating requirements |
-| 0.4 | **3-tier boundaries** | [x] Always do / (warning) Ask first / (blocked) Never | Without the "Always" tier the agent only knows prohibitions, not the right habits |
+| 0.4 | **3-tier boundaries** | [x] Always do / Ask first / Never | Without the "Always" tier the agent only knows prohibitions, not the right habits |
 | 0.5 | **A verifiable DoD** | Commands must be green + ACs have tests + the status docs updated | "Done" must be evidence |
 | 0.6 | **Code conventions by real example** | 1 short snippet or "do it like file `X`" | 1 example beats 3 paragraphs of description |
 | 0.7 | **Git conventions** | Commit form, branch names, PR flow, things the agent must not do (merge, force push) | |
@@ -75,8 +75,8 @@ flowchart TD
 | 0.14 | **Cutting criterion** | Every line: "if removed, would the agent do something wrong?" If not, delete it. AGENTS.md ≤ ~150 lines | When long, the important rules get buried |
 | 0.15 | **AI permissions by spec status** | A status × allowed / not allowed table in `docs/specs/README.md`; no coding a `Draft` spec; a hotfix updates the spec within ≤ 1 working day | A status only means something when tied to what the agent may do |
 | 0.16 | **Type of change → file to edit** | A table in `docs/specs/README.md`, including a "stack change" row | Docs drift from code because nobody knows which file to edit |
-| 0.17 | **Visual direction presentation** (`C28`) | Scope Radar (`(green) Do now / (yellow) Next batch / (red) Do not do`), option cards — Option Card (2–3 directions with a Mermaid diagram + ASCII wireframe/sample I/O) | Against "blind nodding" at long text tables, which makes the AI code away from the user's intent |
-| 0.18 | **Visible test evidence** (`C29`) | A Transparent Test Matrix in the spec (`Concrete Input / Expected Output / Layer & Realism: 0 mocks or which mocks`) + a Test-Run Evidence Table after coding | Against "silent black-box tests" that only report pass while the developer does not know what the AI tested |
+| 0.17 | **Visual direction presentation** (`C28 visual-direction`) | Scope Radar (`Do now / Next batch / Do not do`), option cards — Option Card (2–3 directions with a Mermaid diagram + ASCII wireframe/sample I/O) | Against "blind nodding" at long text tables, which makes the AI code away from the user's intent |
+| 0.18 | **Visible test evidence** (`C29 visible-test-evidence`) | A Transparent Test Matrix in the spec (`Concrete Input / Expected Output / Layer & Realism: 0 mocks or which mocks`) + a Test-Run Evidence Table after coding | Against "silent black-box tests" that only report pass while the developer does not know what the AI tested |
 
 ### Level 1 — Add when there is a signal
 
@@ -131,7 +131,7 @@ flowchart TD
    - Error: `If <unwanted condition>, then the system MUST ...`
    - Optional: `Where <feature> is enabled, the system MUST ...`
 5. ACs in *Given / When / Then* with concrete data; every REQ has ≥ 1 AC; there are ACs for errors and edge cases.
-6. Numbers replace adjectives only when there is a requirement source or a measurement with conditions (**sources & knowledge limits**, `C31`); never invent p95/rate limits to fill the template. Unknown → an open question and a way to verify, not a commitment.
+6. Numbers replace adjectives only when there is a requirement source or a measurement with conditions (**sources & knowledge limits**, `C31 source-labels`); never invent p95/rate limits to fill the template. Unknown → an open question and a way to verify, not a commitment.
 7. NFRs are always present: performance, security, limits, availability, observability, i18n, a11y, UI states. Not applicable → `N/A — reason`; a Draft that is unclear → `Unknown — P-xx + how to verify + the blocked part`.
 8. "Out of scope" must not be empty.
 9. One truth, one place; a machine-readable contract is the real source and the spec links to it.
@@ -141,7 +141,7 @@ flowchart TD
 13. A `Ready` spec is not appended with a large part; create a child spec or a change proposal.
 14. Spec before code for new parts; work-breakdown content belongs in the plan, not in the spec.
 15. A spec ends with an end-to-end check (command/scenario) so the agent can confirm by itself.
-16. `Ready` is not permission to run (**per-batch execution authority**, `C30`): by default 1 spec / 1 task, record the batch in progress; finish the assigned scope, report evidence, then stop. A plan / ready-task list / HANDOFF does not assign more work by itself.
+16. `Ready` is not permission to run (**per-batch execution authority**, `C30 batch-authority`): by default 1 spec / 1 task, record the batch in progress; finish the assigned scope, report evidence, then stop. A plan / ready-task list / HANDOFF does not assign more work by itself.
 17. The user approves behavior/scope, and the AI is responsible for proving technical choices (`C31`). Writing both the expectations and the tests yourself does not prove the need is right: compare against agreed examples/contracts; another AI agreeing does not replace a source, a measurement or an expert.
 
 ### 3.1 Writing so non-experts can approve
@@ -149,7 +149,7 @@ flowchart TD
 1. **Meaning first, code after.** Templates copied into the target repo contain no `Cxx` rule codes; write the short meaning inside the sentence. Kit-internal files: on first use write ``**short name** (`Cxx`)``; a kit term is explained on first use or links to [glossary.md](glossary.md). Source: [Google — Abbreviations](https://developers.google.com/style/abbreviations).
 2. **Four provenance labels, one claim per line:** `User decided` (date/quote) · `Verified` (exactly 1 openable pointer: `path:line` | URL + verbatim quote + read date | command + real result) · `AI proposed` (reason + consequence if wrong) · `Unknown` (how to verify + who + the blocked part). Never self-score %; a link is not enough, a quote must be present to compare. Sources: [Liu et al. 2023](https://arxiv.org/abs/2304.09848), [Anthropic — Reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations).
 3. **Technical Explanation & Decision Card** for every specialist mechanism/concept or technical decision the AI introduces into a spec/design/code: *What it is (plain words + a real example) · Why it is required here (what error happens without it) · How it runs step by step (Input → Process → Output) · Self-check in ≤ 5 minutes (command/action + expected result, pointing to the AC-ID) · Source & Cannot self-check*. **The explanation must not be cut so short that the reader cannot understand the knowledge the AI wrote**, but the user accepts correctness based on the real run result of the "Self-check" line (no blind approval just because the reasoning sounds smooth). Costly-to-check areas (security, payments, legal, personal data) are marked "needs expert: <role>"; an approval does not certify that part. Sources: [Bansal et al. 2021](https://arxiv.org/abs/2006.14779), [Vasconcelos et al. 2023](https://arxiv.org/abs/2212.06823).
-4. **Distinguish the two directions when using a second AI (`C26` vs `C31`):** Forward direction — two AIs praising/agreeing on a number or algorithm **is not evidence of correctness** (`C31`). Reverse direction — using a clean session or a model from another family (`codex`, `claude`, `gemini` read-only / `spec-challenger` reading only `ARTIFACT + CONTRACT`) to **attack and catch errors, then hand them back to the writing AI to self-fix before presenting to the user** (`C26`) is the mandatory filter that breaks the blind spot of a single model.
+4. **Distinguish the two directions when using a second AI (`C26 independent-review` vs `C31`):** Forward direction — two AIs praising/agreeing on a number or algorithm **is not evidence of correctness** (`C31`). Reverse direction — using a clean session or a model from another family (`codex`, `claude`, `gemini` read-only / `spec-challenger` reading only `ARTIFACT + CONTRACT`) to **attack and catch errors, then hand them back to the writing AI to self-fix before presenting to the user** (`C26`) is the mandatory filter that breaks the blind spot of a single model.
 
 ---
 

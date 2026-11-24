@@ -90,3 +90,8 @@ User-reported runtime symptoms remain unverified here; see [spec provenance](spe
 - Observed 2026-11-24 by a clean-session review (same model) of the uncommitted batch; no commit: caught before commit.
 - Root causes: skip folders (`build`, `data`, `tests`…) were matched against the full path, so a project under such a parent was ignored; feature ids were found by substring (`APP-AC1` matched `APP-AC10`); the id check was skipped when no spec existed; trimming `D:\` to `D:` made `-Root D:\` scan the current folder of drive D instead of its root.
 - Fix: walk the tree pruning skipped folder names, compare paths relative to the project, look ids up in the parsed AC-row set, keep drive roots intact. Mechanical check: `scripts/test-validation.ps1` fixtures live under a `build/` folder and assert each message (APP-AC1 vs APP-AC10, cross-spec ACID, JSON array/broken, tests/ skipped, root-as-project). Kit signal: `kit-caught` (C26 review) · full · this batch.
+
+## NAME-001 - One law, two names: fixed
+
+- Observed 2026-11-24 while adding law slugs: SKILL.md called `C17 session-memory` "context economy" while the registry named it "Session memory"; 112 of 182 first mentions across 28 files had no name at all, so the "meaning before code" rule was prose only.
+- Fix: registry slugs plus `validate.ps1` [LAWS] (unknown/dropped code, bare first mention, wrong slug); negative fixtures in `scripts/test-validation.ps1`. No commit: fixed in this batch. Kit signal: `kit-ignored` (rule existed, unenforced) · full · this batch.

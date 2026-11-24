@@ -35,3 +35,11 @@ Retain the 65-line entry and 110-line beginner-skill limits. Move reference deta
 Date: 2026-11-24. Status: Applied (batch IMP-BATCH1-20261124).
 
 Specs keep the AC definition; `docs/features.json` keeps status, `verify_cmd` and evidence, added only on a CI/headless/multi-session signal so small projects keep checkboxes. Agents may change only `status`, `evidence`, `updated` (JSON, following Anthropic's long-running harness guidance). Statuses map to the kit's marks: `passing` = `[x]` (needs evidence), `unverified` = `[~]`. Checked by `scripts/audit-project.ps1 -Strict`.
+
+## D-07 - Profile XS, law slugs and a main-path token ratchet
+
+Date: 2026-11-24. Status: Applied (batch IMP-BATCH2-20261124). User chose option B for law codes.
+
+- Profile XS (profiles.md): small low-risk changes get one approval (proposal + clean-session critique together) and replace Gate 3 with running each AC's check first.
+- Law codes stay the stable id; each has a registry slug in base-kit section 3 (Ruff-style code + name). The first mention per file is `Cnn slug`; reports to users use the name in their language. Rejected: renaming codes to slugs only (616 uses, 15 project files would break).
+- `validate.ps1` ratchets the main path at 33,000 tokens (measured ~32.6k, chars/3.0). The 20k target needs ~40% cuts of core templates; deferred until an eval runner can show the cuts do not degrade behaviour.

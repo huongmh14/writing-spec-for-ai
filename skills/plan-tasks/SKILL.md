@@ -10,7 +10,7 @@ Output: plan file `docs/plans/<nn>-<spec-name>-plan.md` per `templates/docs/plan
 
 Profile S uses `docs/spec.md`/README and the batch block in `AGENTS.md`; no separate plan/progress needed, still record behavior/AC/verification/stop points.
 
-**Execution authority (**per-batch execution authority**, `C30`):** `Ready` and plans only fix requirements/expected work. The current batch in `docs/progress.md` must record the user's real direction, SPEC/task/AC, file areas, exclusions, and stop points. Default without stated boundaries: **1 SPEC + 1 task**, do → verify → report → stop. Explicit requests for a batch/whole finite spec get exactly that scope recorded and completed; don't re-ask per task. Current user direction takes priority; the AI doesn't self-grant authority when editing the block.
+**Execution authority (**per-batch execution authority**, `C30 batch-authority`):** `Ready` and plans only fix requirements/expected work. The current batch in `docs/progress.md` must record the user's real direction, SPEC/task/AC, file areas, exclusions, and stop points. Default without stated boundaries: **1 SPEC + 1 task**, do → verify → report → stop. Explicit requests for a batch/whole finite spec get exactly that scope recorded and completed; don't re-ask per task. Current user direction takes priority; the AI doesn't self-grant authority when editing the block.
 
 > Root idea (internal reference skill, not evidence): `to-tickets`, `implement-spec`, `planning-and-task-breakdown`, `migration`, `blast-radius`. Borrowed concepts: Tracer Bullet (Hunt & Thomas, *The Pragmatic Programmer*); Expand–Migrate–Contract (Parallel Change — Danilo Sato, martinfowler.com/bliki/ParallelChange.html). Short meanings: [glossary](../../references/glossary.md).
 
@@ -37,7 +37,7 @@ Tasks aren't a flat list but a **directed graph (DAG)**:
 - Each task declares **`Blocked by:`** (list of task IDs that must finish first; write `None` if immediately doable).
 - **Ready task:** all tasks in `Blocked by` are complete; this is only a dependency relation, not start authority. Subagents only run the assigned batch's parts, using context pointers (SPEC/AC, base commit, batch link); they don't self-pick the next task/spec. Parallelizing other tasks only when the user explicitly assigned that batch.
 
-## 4. One-task presentation & Test Evidence Table (**visible test evidence**, `C29`)
+## 4. One-task presentation & Test Evidence Table (**visible test evidence**, `C29 visible-test-evidence`)
 
 Each task doesn't just list test commands — it must declare the **planned test matrix before coding** and on completion fill the **test-run evidence table** (`C29`) so developers see what data the AI fed and whether mocks were used:
 

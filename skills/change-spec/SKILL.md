@@ -33,7 +33,7 @@ Proposal status: `Proposed` → present to user for approval → `Approved` → 
 2. MODIFIED ACs losing old validity → revert to `[ ]`, record in the spec's "Clarifications": date + CHG-id.
 3. Move proposal to `Applied`, relocate into `docs/changes/archive/`.
 4. If an AC was `[x]` but its REQ changed meaning → drop to `[ ]`, fix the corresponding test, rerun.
-5. Reconcile the current batch in `docs/progress.md` (**per-batch execution authority**, `C30`): an approved CHG doesn't auto-grant execution beyond assigned scope. Revoke authority based on changed REQ/AC; continue only when user commands cover the new content.
+5. Reconcile the current batch in `docs/progress.md` (**per-batch execution authority**, `C30 batch-authority`): an approved CHG doesn't auto-grant execution beyond assigned scope. Revoke authority based on changed REQ/AC; continue only when user commands cover the new content.
 6. A previously `Done` spec with new ACs or lost evidence loses `Done`: unconfirmed requirement changes keep `Draft`; confirmed requirements without a batch go `Ready`, executing ones `In progress`. Sync the index; don't self-approve requirements by status flips.
 
 ## 4. Closing P-xx

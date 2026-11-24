@@ -50,7 +50,7 @@ Architecture/core:   ARCH, REPO, MOD, DATA, API, NFR, ROADMAP, DOCS
 Capability domains:  RBAC, AUTH, MFA, PASSKEY, ADMIN, UIKIT, WIDGET, REPORT, DATASET, NOTIF, INTEG, CLI
 ```
 
-Derived rule: every spec can answer "who uses this feature to do what"; there is no minimum REQ count. The numbers in the historical example are not a target to fill: write in detail only the part about to be built (**per-batch execution authority** `C30`, **sources & knowledge limits** `C31`). An easy-to-read trial version: [controlled-spec-demo.md](controlled-spec-demo.md).
+Derived rule: every spec can answer "who uses this feature to do what"; there is no minimum REQ count. The numbers in the historical example are not a target to fill: write in detail only the part about to be built (**per-batch execution authority** `C30 batch-authority`, **sources & knowledge limits** `C31 source-labels`). An easy-to-read trial version: [controlled-spec-demo.md](controlled-spec-demo.md).
 
 ## 6. Plan per PR (docs/plans/M6.md, abridged)
 
@@ -69,14 +69,14 @@ Each PR carries a "minimum context": links to the exact spec sections + related 
 | "Exporting reports must not slow the system" | `REP-R04` — File export runs in the background through a queue; `POST /reports/:code/runs` is rate limited to 10 per minute per user (D-27). |
 | "UI with role-based permissions" | `RBAC-R41` — The `v-can` directive (hide) and `v-can.disable` (disable) follow the effective permissions. |
 
-## 8. Presenting direction visually (`C28` — Scope Radar & option cards)
+## 8. Presenting direction visually (`C28 visual-direction` — Scope Radar & option cards)
 
 When the user brings a vague idea (*"Build an order notification feature"*), instead of writing 20 dry REQs right away, present a **Scope Radar** + **2 visual options** at Gate 1 / in the Spec:
 
 - **Scope Radar:**
-  - (green) **Do now (MVP):** in-app notification bell (`WebSocket`) + store in the `notifications` DB table + mark as read.
-  - (yellow) **Next batch (Phase 2):** send a summary email when the user is offline for more than 15 minutes.
-  - (red) **Out of scope:** silent browser Web Push, SMS OTP.
+  - **Do now (MVP):** in-app notification bell (`WebSocket`) + store in the `notifications` DB table + mark as read.
+  - **Next batch (Phase 2):** send a summary email when the user is offline for more than 15 minutes.
+  - **Out of scope:** silent browser Web Push, SMS OTP.
 - **Concrete I/O snapshot (ASCII wireframe + sample payload):**
 
 ```text
@@ -88,7 +88,7 @@ When the user brings a vague idea (*"Build an order notification feature"*), ins
 +--------------------------------------------------+
 ```
 
-## 9. Visible test evidence (`C29`)
+## 9. Visible test evidence (`C29 visible-test-evidence`)
 
 Instead of reporting *"All 12 tests passed"*, show a table so the developer immediately sees how real the tests are:
 

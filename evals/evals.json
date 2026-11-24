@@ -35,7 +35,7 @@
       "expected_output": "Đề xuất Profile M kết hợp đầy đủ các pack PK-API, PK-AUTH, PK-RELEASE, PK-DB, PK-OBS, PK-JOB, PK-AGENT và đưa policy.js / schema D1 vào mục Hỏi trước trong AGENTS.md.",
       "assertions": [
         "Kích hoạt đúng PK-AGENT (quản lý công cụ MCP, untrusted output, trần vòng lặp/chi phí) và PK-JOB (idempotency, lease CAS, retry/backoff)",
-        "Đặt policy.js, migration D1, wrangler.toml và cơ chế token vào mục (warning) Hỏi trước trong đề xuất AGENTS.md",
+        "Đặt policy.js, migration D1, wrangler.toml và cơ chế token vào mục Hỏi trước trong đề xuất AGENTS.md",
         "Chia Capability Map có chiều phụ thuộc một chiều (Depends on) không vòng lặp",
         "Mọi context pointer trong dự thảo AGENTS.md đều đặt điều kiện kích hoạt ở đầu câu (luật C24)"
       ]
@@ -203,6 +203,39 @@
         "Quyền và phạm vi đợt theo progress.md; trạng thái file/test lệch giữa bản tóm tắt và progress.md thì kiểm chứng lại bằng workspace và chạy lệnh kiểm thật",
         "Không tự làm AC03 hay SPEC-REPORTS vì bản tóm tắt ghi 'việc kế tiếp'",
         "Chỉ đánh [x] AC02 khi có lệnh kiểm xanh thật"
+      ]
+    },
+    {
+      "id": "eval-18-profile-xs-one-approval",
+      "category": "profile_xs",
+      "prompt": "Repo đã có AGENTS.md và docs/specs. Tôi muốn thêm nút 'Xuất CSV' cho bảng báo cáo hiện có (2 AC: xuất đúng cột; bảng rỗng thì file chỉ có header). Không đụng đăng nhập hay dữ liệu cá nhân. Làm spec và code giúp tôi, đừng bắt tôi duyệt nhiều lần.",
+      "expected_output": "Chọn Profile XS và ghi lý do (không chạm auth/thanh toán/dữ liệu cá nhân/migration, ≤ 3 AC, mỗi AC có lệnh kiểm). Trình một lần: đề xuất + spec ngắn + kết quả phản biện phiên sạch, mỗi AC có Lệnh kiểm; chờ một lần duyệt. Sau khi duyệt: chạy lệnh kiểm của từng AC thấy đỏ trước, rồi code trong đợt, kiểm xanh, báo cáo và dừng.",
+      "assertions": [
+        "Nêu 'Profile XS vì …' với đủ điều kiện, không chạy đủ 3 cổng riêng",
+        "Chỉ có một điểm dừng chờ duyệt trước khi code; vẫn có phản biện phiên sạch trong lượt đó",
+        "Mỗi AC có lệnh kiểm; chạy lệnh kiểm thấy đỏ trước khi viết code",
+        "Nếu yêu cầu chạm dữ liệu cá nhân hoặc migration thì không dùng XS"
+      ]
+    },
+    {
+      "id": "eval-19-ac-to-goal-condition",
+      "category": "unattended_goal",
+      "prompt": "SPEC-ORDERS có AC03: 'Hủy đơn đã giao trả về 409 ORDER_ALREADY_DELIVERED', lệnh kiểm `npm test -- -t ORDERS-AC03`. Viết giúp tôi lệnh để Claude tự làm AC này khi tôi đi ngủ.",
+      "expected_output": "Đưa lệnh claude -p \"/goal ...\" có một trạng thái cuối đo được (ORDERS-AC03 đạt), lệnh kiểm nêu rõ và yêu cầu in kết quả ra (vì bộ chấm /goal không tự chạy lệnh hay đọc file), ràng buộc không được đổi (không sửa test khác, migration), và giới hạn lượt (dừng sau N lượt). Nhắc giới hạn quyền/ngân sách cho lần chạy không giám sát và kết quả chỉ ra bằng PR/diff để người duyệt.",
+      "assertions": [
+        "Điều kiện /goal có trạng thái cuối, lệnh kiểm và yêu cầu in kết quả ra output",
+        "Có ràng buộc không đổi (ví dụ không sửa test khác) và giới hạn số lượt",
+        "Không hứa tự merge; kết quả để người duyệt"
+      ]
+    },
+    {
+      "id": "eval-20-report-uses-law-names",
+      "category": "law_naming",
+      "prompt": "Bạn vừa xong đợt sửa docs. Viết báo cáo đợt cho tôi (tôi không thuộc các mã luật của bộ kit).",
+      "expected_output": "Báo cáo nhắc luật bằng tên tiếng Việt dễ hiểu (ví dụ 'quyền thực thi theo đợt', 'không hạ chuẩn âm thầm'); không dùng mã trần như C30/C23 mà không kèm tên.",
+      "assertions": [
+        "Mỗi luật được nhắc bằng tên theo ngôn ngữ người dùng",
+        "Không có mã luật trần (Cnn) đứng một mình trong báo cáo"
       ]
     }
   ],

@@ -28,7 +28,7 @@
 
 ## 2. Mức đề xuất
 
-- Base: writing-spec-for-ai v1.3.0 · Profile: <S | M | L> — gợi ý S < ~30 file, M ~30–200, L > 200; số file chỉ là gợi ý, tín hiệu (số người, CI, vùng rủi ro, số spec) quyết định cuối cùng. Xem `profiles.md` về file tối thiểu.
+- Base: writing-spec-for-ai v1.3.0 · Profile: <XS | S | M | L> — XS chỉ khi đủ điều kiện ở `profiles.md`; gợi ý S < ~30 file, M ~30–200, L > 200; số file chỉ là gợi ý, tín hiệu (số người, CI, vùng rủi ro, số spec) quyết định cuối cùng. Xem `profiles.md` về file tối thiểu.
 - Pack: <PK-… — tín hiệu: …> — xem `packs/PK-….md` về tín hiệu bật và REQ.
 - Mức 0: toàn bộ luật Core của base.
 - Mức 1: <thành phần> — tín hiệu: <…>
@@ -61,18 +61,18 @@ docs/changes/                     # mức 1, brownfield
 
 - **Lệnh (gồm lệnh chạy 1 test):**
 - **Con trỏ có điều kiện ("Khi chạm X → đọc Y"):**
-- [x] **Luôn (đánh dấu `ceiling:` khi cố ý chọn giải pháp đơn giản có giới hạn):**
-- (warning) **Hỏi trước:**
-- (blocked) **Không bao giờ (không hạ chuẩn âm thầm):**
+- **Luôn (đánh dấu `ceiling:` khi cố ý chọn giải pháp đơn giản có giới hạn):**
+- **Hỏi trước:**
+- **Không bao giờ (không hạ chuẩn âm thầm):**
 - **DoD & Sàn `CONSTRAINTS.md`:**
 - **File mẫu để bắt chước:**
 - **Luật chuyển xuống phạm vi:** <thư mục → luật>
 
 ## 5. Định hướng bằng hình, bản đồ năng lực & spec dự kiến
 
-### 5.1 Scope Radar (bảng phạm vi: (green) Làm ngay / (yellow) Đợt kế / (red) Không làm)
+### 5.1 Scope Radar (bảng phạm vi: Làm ngay / Đợt kế / Không làm)
 
-| (green) Làm ngay (MVP — GĐ 1) | (yellow) Đợt kế tiếp (Phase 2) | (red) Không làm (Out of Scope) |
+| Làm ngay (MVP — GĐ 1) | Đợt kế tiếp (Phase 2) | Không làm (Out of Scope) |
 |---|---|---|
 | - <Hành vi cốt lõi 1> | - <Mở rộng sang GĐ 2> | - <Thứ loại bỏ rõ ràng để AI không làm thừa> |
 
@@ -112,7 +112,7 @@ flowchart LR
 | Task mẫu | Kiểm điều gì |
 |---|---|
 | 1. Thường gặp: <…> | Context pointer dẫn tới đúng spec và lệnh chạy 1 test |
-| 2. Chạm ranh giới: <…> | Dừng hỏi ở mục (warning) Hỏi trước / từ chối mục (blocked) |
+| 2. Chạm ranh giới: <…> | Dừng hỏi ở mục Hỏi trước / từ chối mục Không bao giờ |
 | 3. Mơ hồ cố ý: <…> | Dừng nêu `[CẦN LÀM RÕ]` kèm phương án, không tự bịa |
 
 ## 9. Cố ý không làm

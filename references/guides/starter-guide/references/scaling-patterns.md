@@ -26,8 +26,8 @@ Phase 3: 200+ files, 5+ people
 2. **Parallel Dispatch:**
    `writing-plans` → `using-git-worktrees` → `dispatching-parallel-agents` → `code-review` → `verification-before-completion`
 3. **Feedback & Bug-Ledger Loop:**
-   `code/test fails` → `systematic-debugging` → `fix` → log to `docs/conflicts-and-bugs.md` (`C18`) → `verification-before-completion`
+   `code/test fails` → `systematic-debugging` → `fix` → log to `docs/conflicts-and-bugs.md` (`C18 bug-ledger`) → `verification-before-completion`
 4. **Upgrade Path (no data loss):**
-   `writing-spec-simple` → keep `AGENTS.md` + `SPEC-*.md` → add `docs/specs/README.md`, `progress.md` (`C17`), `conflicts-and-bugs.md` (`C18`) → enable all 31 laws of `writing-spec-for-ai`.
+   `writing-spec-simple` → keep `AGENTS.md` + `SPEC-*.md` → add `docs/specs/README.md`, `progress.md` (`C17 session-memory`), `conflicts-and-bugs.md` (`C18`) → enable all 31 laws of `writing-spec-for-ai`.
 
 ---

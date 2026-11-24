@@ -40,7 +40,7 @@
 
 ## Dòng thêm vào AGENTS.md
 
-### [x] Luôn
+### Luôn
 - Lưu secret/khoá: hash có salt, chỉ trả gốc một lần.
 - So sánh secret: dùng constant-time compare.
 - Tạo token: thêm claim `{token-typ-claim}`.
@@ -49,13 +49,13 @@
 - Khởi động: validate env cấu hình auth; thiếu thì fail-closed.
 - Log: KHÔNG log token, password, secret, header `Authorization`.
 
-### (warning) Hỏi trước
+### Hỏi trước
 - Đổi thuật toán hash `{hash-algo}`.
 - Đổi `{refresh-ttl}` hoặc `{hmac-ttl}`.
 - Bỏ validation cấu hình auth lúc khởi động (nghịch lý fail-closed).
 - Thêm loại token mới (cần update claim `{token-typ-claim}`).
 
-### (blocked) Không bao giờ
+### Không bao giờ
 - Lưu secret/khoá/password dạng plaintext.
 - So sánh secret bằng phép so sánh bình thường (`===`, `==`).
 - Log token, password, secret, header `Authorization`.

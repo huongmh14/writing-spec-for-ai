@@ -39,6 +39,6 @@ Cập nhật: YYYY-MM-DD. Spec: SPEC-… (Ready). Thiết kế: <link>. Quyết 
   | AC-ID | Kịch bản | Input dự kiến | Output & tác dụng phụ kỳ vọng | Tầng & độ thật (`0 Mock` / mock gì) | Trạng thái chạy |
   |---|---|---|---|---|---|
   | `XXX-AC01` | <nhánh chính> | `<input cụ thể>` | `<HTTP / DB / DOM>` | `integration` (`0 Mock`) | `[]` |
-- **Lệnh kiểm chứng:** `<lệnh chạy đúng 1 test chứa AC-ID>`
+- **Lệnh kiểm chứng:** dùng `Lệnh kiểm` của AC trong spec (hoặc `verify_cmd` trong `docs/features.json`); không chép lệnh sang đây.
 - **Điểm dừng:** `<hành vi/AC có thể demo; không tự chuyển task>`
 - **Rủi ro / Rollback:**

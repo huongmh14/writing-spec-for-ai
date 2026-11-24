@@ -6,7 +6,7 @@
 
 **Bản sửa đang thử (2026-10-25):** mặc định mỗi đợt AI chỉ làm **1 spec + 1 task có thể kiểm**, chạy **phản biện độc lập / phản biện chéo (`Writer → Codex / spec-challenger → Tự sửa`)**, báo bằng chứng kèm giải thích kỹ thuật rồi dừng. `Ready` xác nhận yêu cầu, chưa phải quyền chạy toàn bộ. Bạn duyệt hành vi/phạm vi qua ví dụ; AI phải tìm nguồn và kiểm kỹ thuật, ghi rõ điều chưa biết. Mỗi khẳng định quan trọng gắn 1 trong 4 nhãn: `Người dùng chốt` · `Đã xác minh` (con trỏ mở được + trích nguyên văn) · `AI đề xuất` · `Chưa biết`. Mọi khái niệm chuyên môn hoặc quyết định kỹ thuật AI đưa vào đi kèm **Thẻ giải thích & quyết định kỹ thuật** hiển thị tường minh (giải thích rõ *Bản chất là gì + ví dụ · Tại sao bắt buộc cần / bỏ qua thì lỗi gì · Chạy thế nào* để bạn hiểu thấu kiến thức AI viết, và nghiệm thu qua bước *Tự kiểm ≤ 5 phút*); vùng bảo mật/thanh toán/pháp lý/dữ liệu cá nhân ghi "cần chuyên gia". Thuật ngữ & giải thích chi tiết các cơ chế kỹ thuật: [references/glossary.md](references/glossary.md).
 
-Đọc [nghiên cứu và nguồn sơ cấp](references/research-controlled-execution.md), [bản thử trước/sau và 6 tình huống kiểm](references/controlled-spec-demo.md), [mẫu spec đã sửa](templates/docs/specs/_template.md). Luật **Quyền thực thi theo đợt** (`C30`) và **Nguồn & giới hạn hiểu biết** (`C31`) ở [base-kit](references/base-kit.md); thay đổi chưa phát hành ở [CHANGELOG](CHANGELOG.md).
+Đọc [nghiên cứu và nguồn sơ cấp](references/research-controlled-execution.md), [bản thử trước/sau và 6 tình huống kiểm](references/controlled-spec-demo.md), [mẫu spec đã sửa](templates/docs/specs/_template.md). Luật **Quyền thực thi theo đợt** (`C30 batch-authority`) và **Nguồn & giới hạn hiểu biết** (`C31 source-labels`) ở [base-kit](references/base-kit.md); thay đổi chưa phát hành ở [CHANGELOG](CHANGELOG.md).
 
 ```text
 Chỉ làm T-01 của SPEC-[tên], phạm vi AC-[01,02].
@@ -19,7 +19,7 @@ Giao rõ toàn spec/batch hữu hạn thì AI làm hết phạm vi đó, không 
 Bộ skill & plugin `writing-spec-for-ai` giúp AI viết bộ tài liệu điều khiển agent theo trình tự, và **bạn duyệt ở 3 cổng trước khi có dòng code nào**:
 
 1. AI khảo sát repo (`spec-surveyor`).
-2. AI trình đề xuất: bảng phạm vi (green) làm ngay / (yellow) đợt sau / (red) không làm, các phương án vẽ trực quan kèm đánh đổi, và tối đa 3 câu hỏi chỉ bạn quyết được. → **Cổng 1**
+2. AI trình đề xuất: bảng phạm vi làm ngay / đợt sau / không làm, các phương án vẽ trực quan kèm đánh đổi, và tối đa 3 câu hỏi chỉ bạn quyết được. → **Cổng 1**
 3. AI viết docs, mỗi lượt một phần rồi dừng cho bạn xem: `AGENTS.md`, `CONSTRAINTS.md`, từng `SPEC-xx` (có ví dụ đầu vào/đầu ra cụ thể và bảng kiểm thử), design doc.
 4. Một AI khác ở phiên sạch phản biện bộ docs (`spec-challenger`). → **Cổng 2**
 5. Thử docs bằng 2–3 task mẫu (Profile S: 2; M/L: 3) ở phiên sạch (`doc-tester`). → **Cổng 3**

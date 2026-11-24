@@ -48,17 +48,17 @@ The AI quickly scans the directory structure, `package.json` / `pyproject.toml` 
 
 ### Step 2: Propose Docs Structure (3-5 min)
 The AI proposes the minimal file list based on real needs:
-- `AGENTS.md` *(Required)* — project map, machine commands, source-of-truth order (`C01`), working rules.
+- `AGENTS.md` *(Required)* — project map, machine commands, source-of-truth order (`C01 source-of-truth-order`), working rules.
 - `docs/decisions.md` *(Recommended)* — record confirmed technical decisions (`D-01`, `D-02`).
 - `docs/specs/SPEC-001-<feature-name>.md` *(When features exist)* — requirements and acceptance criteria (`AC-1`, `AC-2`).
-- `docs/conflicts-and-bugs.md` *(Recommended, `C18`)* — ledger of bugs and contract conflicts so AI doesn't repeat them.
+- `docs/conflicts-and-bugs.md` *(Recommended, `C18 bug-ledger`)* — ledger of bugs and contract conflicts so AI doesn't repeat them.
 - `docs/glossary.md` & `CONSTRAINTS.md` *(Optional)* — only when the project has domain terms or special infrastructure constraints.
 
 > **Stop point 2:** Wait for user approval of the file list before writing.
 
 ### Step 3: Write Each File & Verify (10-20 min)
 - Use templates in `templates/` (`AGENTS.simple.md`, `SPEC.simple.md`, `decisions.simple.md`).
-- **Execution rule (`C30`):** Write **1 file per turn**, stop for user review, then continue.
+- **Execution rule (`C30 batch-authority`):** Write **1 file per turn**, stop for user review, then continue.
 - **Every acceptance criterion (`AC`) must be testable (BDD `GIVEN / WHEN / THEN`):**
 
 ```markdown
@@ -68,7 +68,7 @@ The AI proposes the minimal file list based on real needs:
 - **THEN** returns HTTP `200`, body contains `accessToken` (JWT), and test `test_login_success_AC_1` is recorded
 ```
 
-- **After writing:** Run the commands in `AGENTS.md` (`C19`) and try one sample request (`C22`) to confirm the docs work.
+- **After writing:** Run the commands in `AGENTS.md` (`C19 check-effects`) and try one sample request (`C22 test-docs-first`) to confirm the docs work.
 
 ---
 
@@ -77,9 +77,9 @@ The AI proposes the minimal file list based on real needs:
 See all 19 inherited laws in [`references/base-simple.md`](references/base-simple.md). Top 5 principles:
 1. **Source-of-truth order (`C01`):** `docs/decisions.md` > `docs/specs/` > `docs/conflicts-and-bugs.md` > `AGENTS.md` > existing code.
 2. **Never guess facts (`C30`):** When the spec is vague or missing facts, the AI must stop and ask, never fabricate requirements.
-3. **Visible test evidence (`C13`, `C29`):** Before claiming done, run tests and output an `AC / Input / Output / Mock` table, not just `"All tests passed"`.
+3. **Visible test evidence (`C13 definition-of-done`, `C29 visible-test-evidence`):** Before claiming done, run tests and output an `AC / Input / Output / Mock` table, not just `"All tests passed"`.
 4. **Bug & conflict ledger (`C18`):** Every bug, hotfix, or contract drift (enum/API/DB/port) goes into `docs/conflicts-and-bugs.md` with commit SHA and a blocking check.
-5. **Doc sync (`C11`):** Changing code behavior requires updating `SPEC-xxx.md` in the same work session.
+5. **Doc sync (`C11 change-to-file-map`):** Changing code behavior requires updating `SPEC-xxx.md` in the same work session.
 
 ---
 

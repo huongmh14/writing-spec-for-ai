@@ -2,7 +2,7 @@
 
 Look up an unfamiliar word or code from the kit here. Each kit file explains terms briefly on first use; this file is only for lookup when needed.
 
-- **Core rules `C01–C31`:** short names and full content are in [base-kit.md §3](base-kit.md#3-core-tier--inherited-verbatim-c01c31). `C32` was dropped.
+- **Core rules `C01–C31`:** code, stable slug (e.g. `C17 session-memory`), short name and full content are in [base-kit.md §3](base-kit.md#3-core-tier--inherited-verbatim-c01c31); the first mention in each file is `Cnn slug` (checked by `validate.ps1`). C32 was dropped.
 - **Packs `PK-*`:** rule sets enabled only when the project has the matching signal (API, DB, background jobs...), see [base-kit.md §6](base-kit.md#6-pack-tier--conditional-inheritance).
 
 ## Process
@@ -11,15 +11,15 @@ Look up an unfamiliar word or code from the kit here. Each kit file explains ter
 |---|---|---|
 | Gate 1 / 2 / 3 | Three stops for the user to approve before coding: approve the proposal → approve the doc set after critique → approve the docs-test result | [SKILL.md](../SKILL.md) |
 | Checkpoint 5a / 5b / 5c | Three stops while writing docs: 5a the foundation cluster (AGENTS, glossary, decisions), 5b one spec at a time, 5c one design doc at a time | [SKILL.md](../SKILL.md) |
-| Batch (RUN) | The piece of work the user assigned for one turn, recorded in `docs/progress.md`. A `Ready` spec or a plan does not create a batch by itself | base-kit `C30` |
+| Batch (RUN) | The piece of work the user assigned for one turn, recorded in `docs/progress.md`. A `Ready` spec or a plan does not create a batch by itself | base-kit `C30 batch-authority` |
 | Level 0 / 1 / 2 | Level 0: mandatory from the start. Level 1: add when there is a signal. Level 2: a mature project | [principles.md §2](principles.md#2-the-skill-set-by-level) |
 | Profile S / M / L | A configuration bundle by repo size, so a small repo does not carry a large repo's docs | [profiles.md](../profiles.md) |
 | Frontier | Questions about outcomes or trade-offs that **only the user** can decide. Technical details are researched by the AI itself | `skills/propose-doc-design` |
 | HYPOTHESIS / GUESS | The way to ask at Step 4: the AI states a hypothesis with evidence (HYPOTHESIS) and a pre-guessed answer (GUESS) so the user only has to confirm or correct | `skills/propose-doc-design` |
-| Scope Radar | A 3-column scope table: (green) do now · (yellow) next batch · (red) do not do | base-kit `C28` |
+| Scope Radar | A 3-column scope table: do now · next batch · do not do | base-kit `C28 visual-direction` |
 | Ready task | A task in the plan whose dependencies are all done. "Ready" does not mean it has been assigned | `skills/plan-tasks` |
 | Quick confirmation | When an instruction is ambiguous, the AI returns only ≤ 5 lines (how it understands the outcome · SPEC/file area · ≤ 3 points to decide, each with a proposal) and stops without editing files. A clear instruction is simply carried out | base-kit `C30` |
-| Context compaction (compact) | The AI tool summarizes the old conversation when the window is nearly full. A summary easily drops details, so the batch state lives in `docs/progress.md` and is re-read after compaction | base-kit `C17` |
+| Context compaction (compact) | The AI tool summarizes the old conversation when the window is nearly full. A summary easily drops details, so the batch state lives in `docs/progress.md` and is re-read after compaction | base-kit `C17 session-memory` |
 | Lens | The mandatory questions + output of a specialty (BA, security, data...), turned on by the AI from real signals in the repo/task. It replaces "you are a senior X", which does not make the AI more accurate | [lenses.md](lenses.md) |
 | Option exploration | When a hard-to-reverse decision has ≥ 2 choices: the AI presents 2–4 genuinely different options (always including "keep as-is"), challenges them for 1 round, the user chooses, then a D-xx is recorded | `skills/explore-options` |
 
@@ -35,7 +35,7 @@ Look up an unfamiliar word or code from the kit here. Each kit file explains ter
 | `D-xx` · `P-xx` · `CHG-xx` | A settled decision · an unsettled proposal · a change proposal for a spec that is `Done` |
 | EARS | A sentence template for writing requirements: *Always / When <event> / While <state> / If <error> then / Where <feature> is enabled* (Alistair Mavin, <https://alistairmavin.com/ears/>) |
 
-## The four provenance labels (the **sources & knowledge limits** rule, `C31`)
+## The four provenance labels (the **sources & knowledge limits** rule, `C31 source-labels`)
 
 | Label | Must come with |
 |---|---|
@@ -58,9 +58,9 @@ One claim is written on one line. Having a citation is not enough: a quote must 
 | **Tracer Bullet** (vertical slice) | Instead of splitting work horizontally (*"Week 1 build all 20 DB tables, Week 2 build all 20 APIs, Week 3 build all 20 screens"*), each task builds **1 small behavior that runs end to end** (1 UI button → 1 API → 1 DB table → 1 test that really runs). | Horizontal splitting means the UI is only joined to the API at the very end of the project, and they turn out to be completely misaligned. A vertical slice lets you run and see a live result after every small task. | Andrew Hunt & David Thomas, *The Pragmatic Programmer* |
 | **Expand–Migrate–Contract** | The way to edit a DB table or rename an API field while the system is running without crashing the users currently on it: **(1) Expand:** add the new column `full_name` next to the old column `name` (both old and new code work) → **(2) Migrate:** copy data from `name` to `full_name`, check it matches 100%, and switch all code to read `full_name` → **(3) Contract:** only when nobody uses `name` any more, delete the `name` column. | If you rename or delete a DB column immediately in one run (`ALTER TABLE RENAME/DROP`), running code processes or releases not yet in sync will error and crash the system instantly. | "Parallel Change", Danilo Sato, <https://martinfowler.com/bliki/ParallelChange.html> |
 | **STRIDE** (6 security probes) | A 6-letter question list for asking where a bad actor could attack: **S**poofing (impersonating someone), **T**ampering (secretly altering data such as changing the amount in a request), **R**epudiation (doing it and then denying it, with no audit log), **I**nformation Disclosure (leaking passwords/sensitive data in logs or the API), **D**enial of Service (flooding junk to hang the server), **E**levation of Privilege (a normal user calling an admin API). | If you only tell the AI "the code must be secure", the AI will miss things. Following exactly the 6 STRIDE questions forces the AI to name each concrete hole and attach it to a blocking requirement (`REQ`/`AC`). | Microsoft (Kohnfelder & Garg, 1999), <https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats> |
-| **Ratchet** (`C23`) | Like a ratchet wheel that only turns forward: if the project currently has 80% test coverage or 5 old type errors left, that number is locked as a **minimum floor** in `CONSTRAINTS.md`. New code may only improve (raise coverage, reduce errors) and must never drop below the old level. | Stops the AI, when it meets a hard-to-fix error, from quietly turning off checks (`@ts-ignore`, `.skip`) or lowering the quality threshold to report a fake "tests green". | Core rule `C23` |
-| **Ceiling** (`C27`) | When you deliberately choose a simple approach for speed in the early stage (for example: keeping a counter in the RAM of 1 server instead of adding Redis), you must write the note `ceiling: handles at most 1 server / 500 concurrent users → when running ≥ 2 servers upgrade to Redis`. | Clearly separates **"calculated simplification"** from **"sloppy code from lack of understanding"**, and warns exactly when the system will hit the ceiling and need an upgrade. | Core rule `C27` |
-| **DoD** (Definition of Done) | The list of conditions that must be met before the AI may say "done": green check commands + a real test-run evidence table (`0 mocks` or which mocks) + passed an independent error-catching critique + technical explanation given and docs updated. | Stops the AI from finishing the code, running only the easiest case, and hurrying to report completion without running edge tests or updating the spec. | Scrum term & `C13` |
+| **Ratchet** (`C23 no-silent-lowering`) | Like a ratchet wheel that only turns forward: if the project currently has 80% test coverage or 5 old type errors left, that number is locked as a **minimum floor** in `CONSTRAINTS.md`. New code may only improve (raise coverage, reduce errors) and must never drop below the old level. | Stops the AI, when it meets a hard-to-fix error, from quietly turning off checks (`@ts-ignore`, `.skip`) or lowering the quality threshold to report a fake "tests green". | Core rule `C23` |
+| **Ceiling** (`C27 mark-ceilings`) | When you deliberately choose a simple approach for speed in the early stage (for example: keeping a counter in the RAM of 1 server instead of adding Redis), you must write the note `ceiling: handles at most 1 server / 500 concurrent users → when running ≥ 2 servers upgrade to Redis`. | Clearly separates **"calculated simplification"** from **"sloppy code from lack of understanding"**, and warns exactly when the system will hit the ceiling and need an upgrade. | Core rule `C27` |
+| **DoD** (Definition of Done) | The list of conditions that must be met before the AI may say "done": green check commands + a real test-run evidence table (`0 mocks` or which mocks) + passed an independent error-catching critique + technical explanation given and docs updated. | Stops the AI from finishing the code, running only the easiest case, and hurrying to report completion without running edge tests or updating the spec. | Scrum term & `C13 definition-of-done` |
 
 ## Explaining the technical mechanisms in the 8 Domain Packs (`PK-*`)
 

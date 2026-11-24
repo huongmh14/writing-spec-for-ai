@@ -8,7 +8,7 @@ description: Use at Step 5b (after Gates 1 and 5a) or when the user asks for one
 Input: an approved-proposal area + requirement source (PRD/interview/code) + `docs/glossary.md`, `docs/decisions.md`.
 Output: one `docs/specs/<nn>-<area>.md` file per `templates/docs/specs/_template.md`, all placeholders removed.
 
-Only open the `templates/docs/specs/_template.md` template; look up needed sections in [references/examples.md](../../references/examples.md) when an example is needed — **do not bulk-load** [references/principles.md](../../references/principles.md) or `references/base-kit.md` into context (`C17`).
+Only open the `templates/docs/specs/_template.md` template; look up needed sections in [references/examples.md](../../references/examples.md) when an example is needed — **do not bulk-load** [references/principles.md](../../references/principles.md) or `references/base-kit.md` into context (`C17 session-memory`).
 
 Profile S has no docs tree: use `docs/spec.md` or README plus the batch block in `AGENTS.md`; skip reading nonexistent files. Keep the same source, AC, authority, and stop-point rules; don't generate an extra docs tree.
 
@@ -18,9 +18,9 @@ Profile S has no docs tree: use `docs/spec.md` or README plus the batch block in
 2. Read `docs/glossary.md` — use correct terms; add missing terms to glossary **before** writing the spec.
 3. Read `docs/decisions.md` — decisions touching this area get only `D-xx` references in the spec, not copied reasons.
 4. Fix IDs: `SPEC-<NAME>` + REQ/AC prefix `<NAME>-Rnn`/`<NAME>-ACnn`. Already used in the approved proposal; don't change IDs after writing.
-5. **One sub-step per turn, 5b exactly 1 spec — cross-review & self-fix before presenting** (**per-batch execution authority**, `C30` & **clean-session challenge**, `C26` — Checkpoint 5b): each turn writes **exactly 1 `SPEC-xx` file about to be built** (plus `docs/specs/README.md` and `docs/glossary.md` updates). Before presenting to the user, immediately run one independent challenge pass on the file just written (prefer a second-model CLI like `codex` read-only if available, or the [`spec-challenger`](../../agents/spec-challenger.md) subagent receiving only `ARTIFACT + CONTRACT`), **self-fix all real errors found**, then present the short read + self-fixed error summary and **MUST STOP** for user review. Writing multiple `SPEC-xx` files in one turn is forbidden. `Ready` confirms requirements; code-run authority lives in the execution batch.
+5. **One sub-step per turn, 5b exactly 1 spec — cross-review & self-fix before presenting** (**per-batch execution authority**, `C30 batch-authority` & **clean-session challenge**, `C26 independent-review` — Checkpoint 5b): each turn writes **exactly 1 `SPEC-xx` file about to be built** (plus `docs/specs/README.md` and `docs/glossary.md` updates). Before presenting to the user, immediately run one independent challenge pass on the file just written (prefer a second-model CLI like `codex` read-only if available, or the [`spec-challenger`](../../agents/spec-challenger.md) subagent receiving only `ARTIFACT + CONTRACT`), **self-fix all real errors found**, then present the short read + self-fixed error summary and **MUST STOP** for user review. Writing multiple `SPEC-xx` files in one turn is forbidden. `Ready` confirms requirements; code-run authority lives in the execution batch.
 
-## 1. Visualize flow & extract requirements from source (**visual direction presentation**, `C28`)
+## 1. Visualize flow & extract requirements from source (**visual direction presentation**, `C28 visual-direction`)
 
 - **Draw flow & I/O Snapshot before writing REQs (`C28` — spec section 3):** Draw 1 Mermaid diagram (User Journey / State Flow) + 1 **concrete I/O Snapshot** (ASCII screen wireframe, CLI command sample, or real JSON request/response) so developers immediately see the feature's shape instead of reading a dry REQ table.
 - **Source is docs/interviews (greenfield, Draft):** underline action verbs → candidate REQs; bad conditions ("must not", "only when", "at most") → Error-pattern REQs; numeric goals → NFR; underivable spots → `[NEEDS CLARIFICATION: …]` inline in the REQ line, never fabricate.
@@ -39,7 +39,7 @@ Each REQ: 1 sentence, has ID, has level (MUST/SHOULD/MAY), plus phase if not don
 | Feature toggle | `When <feature> enabled, the system MUST <…>` | RBAC-R30: ORG_TREE scope when unit has children |
 
 Strict rules:
-- **Numbers need basis (**sources & knowledge limits**, `C31`):** thresholds need a requirement source, conditional measurement, or an explicitly-marked-unconfirmed proposal. Never turn example numbers like `p95 < 5 ms`/`10 times/minute` into commitments. Unknown → open question + verification method — don't fill numbers just to fit the template.
+- **Numbers need basis (**sources & knowledge limits**, `C31 source-labels`):** thresholds need a requirement source, conditional measurement, or an explicitly-marked-unconfirmed proposal. Never turn example numbers like `p95 < 5 ms`/`10 times/minute` into commitments. Unknown → open question + verification method — don't fill numbers just to fit the template.
 - **Each REQ/NFR source column gets exactly 1 of 4 labels** ([glossary](../../references/glossary.md)): `User decided` (date/quote or Clarifications) · `Verified` (exactly 1 openable pointer: `path:line` | URL + verbatim quote + read date | command + real result) · `AI proposed` (1-line reason + consequence if wrong) · `Unknown` (how to verify + who + blocked part). One claim per line, no self-scored %. Code proves current state, not need; official docs prove APIs, not product NFRs.
 - **Every advanced concept, mechanism, or technical decision the AI introduces → an explicitly shown Technical Explanation & Decision Card** (template in `templates/docs/specs/_template.md` §9; forbidden to hide in `<!--... -->` comments then lose): *What it is (plain + real example) · Why required here (what breaks if absent) · How it runs in this project (Input → Processing → Output) · Self-check ≤ 5 min (pointing to AC-ID) · Reference source & limits that can't be self-checked*. Explain clearly enough that the user **truly understands the AI-written knowledge**, while verifying via real run results on the Self-check line (no blind prose approval); security/payment/legal/personal-data areas write "needs expert: <role>".
 - Error codes, field names, function names written exactly as they will appear in code/contract. No implementation details (that's design), no task splitting (that's plan).
@@ -64,7 +64,7 @@ Fill the table per template: **values with basis**, `N/A — reason` if truly in
 
 For each data REQ, ask per list: empty · exactly 1 · full · over threshold · negative/wrong format · permission expiring mid-operation · two people editing concurrently · soft-deleted data · max language/size · dependent service down (Redis/SMTP). Each edge → one AC, or record in "Out of scope". No edge left without a fate.
 
-## 5. Write ACs & Transparent Test Matrix (**visible test evidence**, `C29` — Given / When / Then)
+## 5. Write ACs & Transparent Test Matrix (**visible test evidence**, `C29 visible-test-evidence` — Given / When / Then)
 
 Formula: **Given** <initial state with concrete data>, **when** <action exactly as user/test calls it>, **then** <observable result: HTTP code, error code, data, DOM state>.
 
@@ -72,7 +72,7 @@ Formula: **Given** <initial state with concrete data>, **when** <action exactly 
 - **Transparent Test Matrix (`C29`, spec section 7)** for user approval before AI runs tests: `AC-ID | Scenario | Concrete input | Observable expectation (Output & DB/DOM side effects) | Tier & fidelity (0 Mock or which mocks)>`.
 - AI writing both expectation and test → green only proves code matches the AI's expectation, not that the expectation is right; the user must approve the Expectation column.
 - ACs depending on real infrastructure (registry, email) → `[~]` + reason + owner/how to close; not pass and blocks `Done`. Mocks only prove the tested boundary, not the real service.
-- ACs for ops commands (`migrate`, `sync`, `seed`, `deploy`) must check **effects** (tables exist, record counts, generated files — **verify ops command effects**, `C19`), not just exit code 0; include an error AC (`exit ≠ 0`).
+- ACs for ops commands (`migrate`, `sync`, `seed`, `deploy`) must check **effects** (tables exist, record counts, generated files — **verify ops command effects**, `C19 check-effects`), not just exit code 0; include an error AC (`exit ≠ 0`).
 
 ## 6. Packaging
 

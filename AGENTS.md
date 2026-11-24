@@ -9,7 +9,7 @@ Repo này chứa skill `writing-spec-for-ai` (bộ điều phối) cùng các sk
 - `agents/` — subagent definitions (`spec-surveyor`, `spec-challenger`, `doc-tester`)
 - `references/` — core laws `C01–C31`, principles, glossary, examples
 - `templates/` — mẫu `AGENTS.md`, `CONSTRAINTS.md`, spec, decisions, progress
-- `profiles.md` — cấu hình theo quy mô dự án (S/M/L)
+- `profiles.md` — cấu hình theo quy mô dự án (XS/S/M/L)
 - `docs/` — research, phân tích, evaluation logs
 - `scripts/` — health check, evaluation checklist
 - `packs/` — skill packs mở rộng (API, DB, auth, observability...)

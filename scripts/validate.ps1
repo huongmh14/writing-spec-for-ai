@@ -303,6 +303,52 @@ foreach ($f in $allMd) {
     }
 }
 
+# 7. Law registry (references/base-kit.md section 3): every backticked `Cnn` exists and is not dropped, and its
+#    first mention in each file is `Cnn slug` (Ruff-style: the code is the stable id, the slug says what it means).
+$laws = @{}
+$bkPath = Join-Path $root 'references/base-kit.md'
+if (Test-Path $bkPath) {
+    foreach ($m in [regex]::Matches((Get-Content $bkPath -Raw -Encoding UTF8), '(?m)^\| (C\d\d) \| `([a-z0-9-]+)` \|')) { $laws[$m.Groups[1].Value] = $m.Groups[2].Value }
+    if ($laws.Count -ne 31) { $failures += "[LAWS] base-kit.md section 3 lists $($laws.Count) law slugs (expected 31: C01-C31)" }
+}
+foreach ($f in $allMd) {
+    $rel = $f.FullName.Substring($root.Length + 1).Replace('\','/')
+    if ($rel -match '^(docs|templates)/' -or $rel -in 'CHANGELOG.md', 'references/base-kit.md' -or $rel -like '.validation-test-*') { continue }
+    $seenLaw = @{}
+    $lawText = Get-Content $f.FullName -Raw -Encoding UTF8
+    # Ranges and lists inside one code span (`C01-C31`, `C30/C32`) are checked for unknown or dropped codes too.
+    foreach ($span in [regex]::Matches($lawText, '`[^`\r\n]*`')) {
+        if ($span.Value -match '^`C\d\d(?: [a-z0-9-]+)?`$') { continue }
+        foreach ($cm in [regex]::Matches($span.Value, '\bC\d\d\b')) { if (-not $laws.ContainsKey($cm.Value)) { $failures += "[LAWS] $rel uses unknown or dropped law $($cm.Value) in $($span.Value)" } }
+    }
+    foreach ($m in [regex]::Matches($lawText, '`(C\d\d)(?: ([a-z0-9-]+))?`')) {
+        $c = $m.Groups[1].Value
+        if (-not $laws.ContainsKey($c)) { $failures += "[LAWS] $rel uses unknown or dropped law $c"; continue }
+        $slugGiven = $m.Groups[2].Value
+        if ($slugGiven -and $slugGiven -ne $laws[$c]) { $failures += "[LAWS] $rel writes $c $slugGiven; the registry slug is $($laws[$c])" }
+        elseif (-not $seenLaw[$c] -and -not $slugGiven) { $failures += "[LAWS] first mention of $c in $rel must read ``$c $($laws[$c])``" }
+        $seenLaw[$c] = 1
+    }
+}
+
+# 8. Token ratchet for the main path an agent loads to write docs for a new project (chars / 3.0, as above).
+#    Lower $mainBudget when the path shrinks; never raise it to make a change pass (no silent lowering of standards).
+$mainBudget = 33000  # measured 2026-11-24 at ~32.6k after dropping the principles.md pointer; target 20k, see docs/decisions.md D-07
+$mainPath = 'SKILL.md', 'references/anti-rationalization.md', 'references/lenses.md', 'skills/survey-project/SKILL.md',
+    'skills/propose-doc-design/SKILL.md', 'templates/doc-design-proposal.md', 'templates/AGENTS.md', 'templates/CONSTRAINTS.md',
+    'templates/docs/progress.md', 'skills/write-spec/SKILL.md', 'templates/docs/specs/_template.md', 'templates/docs/specs/README.md',
+    'skills/review-docs/SKILL.md', 'references/review-checklist.md', 'skills/test-docs/SKILL.md'
+$mainChars = 0
+foreach ($p in $mainPath) {
+    $full = Join-Path $root $p
+    if (-not (Test-Path $full)) { $full = Join-Path $root ($p -replace '/SKILL\.md$', '/sub-skill.md') }
+    # Count LF-normalised text so a CRLF checkout (core.autocrlf) measures the same as LF.
+    if (Test-Path $full) { $mainChars += ((Get-Content $full -Raw -Encoding UTF8) -replace "`r`n", "`n").Length } else { $failures += "[BUDGET] main-path file missing: $p" }
+}
+$mainTokens = [math]::Round($mainChars / 3.0)
+if ($mainBudget -gt 0 -and $mainTokens -gt $mainBudget) { $failures += "[BUDGET] main path is ~$mainTokens tokens (max $mainBudget). Cut or move detail behind a conditional pointer." }
+
+Write-Host ("Main path (new project docs, {0} files): {1} chars (~{2} tokens, max {3})." -f $mainPath.Count, $mainChars, $mainTokens, $mainBudget) -ForegroundColor Gray
 Write-Host ("Checked {0} Markdown files, {1} Skills, {2} Subagents, {3} JSON manifests." -f $allMd.Count, $skillFiles.Count, $agentFiles.Count, $jsonFiles.Count) -ForegroundColor Gray
 Write-Host ("Description metadata ({0} skills): {1} chars (~{2} tokens). Lean install preloads only SKILL.md; the rest only with -Standalone" -f $skillFiles.Count, $totalSkillDescChars, [math]::Round($totalSkillDescChars / 3.0)) -ForegroundColor Gray
 Write-Host "Behavioral eval prompts checked structurally only; no model run or behavior score." -ForegroundColor Gray

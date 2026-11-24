@@ -38,20 +38,20 @@
 
 ## Boundaries
 
-[x] **Always**
+**Always**
 - Write tests with code; test names contain the AC-ID.
 - Run the DoD commands before claiming done.
 - Mark `ceiling: <load threshold + upgrade path>` when deliberately choosing a simple solution with a known limit (in-memory lock, $O(n^2)$ scan, polling).
 - <project-specific good habits, written as affirmations>
 
-(warning) **Ask first if not yet approved in current direction/batch**
+**Ask first if not yet approved in current direction/batch**
 - Change data schema, public API, auth/permission mechanism.
 - Change security-related defaults.
 - Add dependencies (except types approved in plan/decision), upgrade framework major.
 - Delete files, data, released migrations.
 - Edit CI, rulesets, CODEOWNERS, `CONSTRAINTS.md`, this file.
 
-(blocked) **Never**
+**Never**
 - Commit secrets, `.env`, tokens; log tokens, passwords, Authorization headers.
 - Commit personal agent files (`.claude/settings.local.json`, command allow-lists, machine paths, passwords in approved commands).
 - Add check-silencing flags (`@ts-ignore`, `eslint-disable`, `# noqa`, `istanbul ignore`, `nosemgrep`, `gitleaks:allow`), add `.skip`, or delete assertions/lower thresholds to force green tests (no silent lowering of standards).
@@ -62,7 +62,7 @@
 
 ## One-Task Process
 
-1. **Classify direction before deep reading or editing.** *Clear* (one understanding of the outcome, SPEC/AC or narrow scope identifiable, doesn't touch unapproved (warning) items) → proceed without re-asking. *Vague* (>= 2 interpretations yielding different outcomes, SPEC/AC and narrow scope unidentifiable, or touches unapproved (warning) items) → do targeted lookup to self-resolve; if still vague, return only a **quick lock ≤ 5 lines** (understood outcome · expected SPEC/file area · max 3 points to confirm, each with a proposed option) then stop, no file edits.
+1. **Classify direction before deep reading or editing.** *Clear* (one understanding of the outcome, SPEC/AC or narrow scope identifiable, doesn't touch unapproved Ask-first items) → proceed without re-asking. *Vague* (>= 2 interpretations yielding different outcomes, SPEC/AC and narrow scope unidentifiable, or touches unapproved Ask-first items) → do targeted lookup to self-resolve; if still vague, return only a **quick lock ≤ 5 lines** (understood outcome · expected SPEC/file area · max 3 points to confirm, each with a proposed option) then stop, no file edits.
    Once clear: identify the spec, REQ/AC (if any; small work without spec gets explicit narrow scope and verification method) plus the user's real execution direction; record one current batch in `docs/progress.md`. `Ready`, plans, and ready task lists do not auto-grant code authority.
 2. **Per-batch execution authority** — if the user hasn't stated batch boundaries: **when drafting/updating docs**, do one sub-step per turn then stop for review (5a: foundation cluster `AGENTS.md`/glossary/decisions · 5b: exactly **1 SPEC file** plus `docs/specs/README.md` update · 5c: 1 design file); don't write the whole `docs/` tree in one turn; **when coding**, default to **1 SPEC + 1 small verifiable task/AC**, do → check → report → stop. Explicit requests to do a whole spec/finite batch get exactly the assigned tasks/ACs completed within that scope.
 3. Short plan: behavior, file area, tests, stop conditions. ~5 files is the expectation; fixing shared functions and necessary callers within the same behavior is allowed, record the impact.

@@ -1,6 +1,6 @@
 # Ngân sách token của bộ skill — số đo, nguồn và cách sửa
 
-> Phiên 2026-10-27. Nhãn nguồn theo `C31`: **Đã xác minh** = mở trang, trích nguyên văn; **Đo** = chạy lệnh trong repo; **AI đề xuất** = suy luận, chưa đo trên model thật.
+> Phiên 2026-10-27. Nhãn nguồn theo `C31 source-labels`: **Đã xác minh** = mở trang, trích nguyên văn; **Đo** = chạy lệnh trong repo; **AI đề xuất** = suy luận, chưa đo trên model thật.
 > Giới hạn: số token đo bằng `tiktoken` `o200k_base`. Tokenizer của Claude/Gemini không công khai nên số thật có thể lệch; dùng để so sánh tương đối, không làm số tuyệt đối.
 
 ## 1. Nguồn

@@ -11,8 +11,8 @@ Inherited from `writing-spec-for-ai/references/base-kit.md`, keeping the 19 most
 | C04 | Simple ID scheme | `SPEC-001`, `AC-1`. Test function name contains `AC-ID`. Commit tagged `[SPEC-001]` |
 | C05 | AC status | `[]` not met. `[x]` met with test evidence. `[~]` unverified |
 | C11 | What changed, which file | New feature/command → `AGENTS.md`. Behavior change → `SPEC-xxx.md`. Bug/conflict → `conflicts-and-bugs.md` |
-| C12 | 3-tier boundaries | [x] Always: run tests, DoD. (warning) Ask: schema change, new dependency. (blocked) Never: leak secrets, force push |
-| C13 | Definition of Done (DoD) | Green tests + AC evidence table (`C29`) + docs updated |
+| C12 | 3-tier boundaries | Always: run tests, DoD. Ask: schema change, new dependency. Never: leak secrets, force push |
+| C13 | Definition of Done (DoD) | Green tests + AC evidence table (`C29 visible-test-evidence`) + docs updated |
 | C14 | Commit convention | `type(scope): description [SPEC-001]` |
 | C15 | Three error rules | Never swallow errors. Internal errors never go straight to client. Skipped side-task errors must be logged |
 | C16 | Secrets & config | `.env.example` has all keys, `.env` in `.gitignore`. Never commit personal agent files |

@@ -58,10 +58,10 @@ For project growth and workflow combinations, read [scaling patterns](references
 
 ### Five Golden Rules
 1. **NEVER** fix a bug before finding the root cause (`systematic-debugging`).
-2. **NEVER** guess when requirements are ambiguous — the AI must stop and ask (`C30`).
-3. **ALWAYS** run verification commands and show evidence before claiming done (`verification-before-completion`, `C29`).
-4. **ALWAYS** record bugs/contract conflicts in `docs/conflicts-and-bugs.md` (`C18`) to avoid repeating them.
-5. **ALWAYS** update the Spec when code behavior changes (`C11`).
+2. **NEVER** guess when requirements are ambiguous — the AI must stop and ask (`C30 batch-authority`).
+3. **ALWAYS** run verification commands and show evidence before claiming done (`verification-before-completion`, `C29 visible-test-evidence`).
+4. **ALWAYS** record bugs/contract conflicts in `docs/conflicts-and-bugs.md` (`C18 bug-ledger`) to avoid repeating them.
+5. **ALWAYS** update the Spec when code behavior changes (`C11 change-to-file-map`).
 
 ### Quick 5-Question Test (Are You on the Right Track?)
 1. Does the AI stop and ask when the spec is ambiguous instead of making things up?

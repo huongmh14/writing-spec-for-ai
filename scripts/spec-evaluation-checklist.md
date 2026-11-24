@@ -10,7 +10,7 @@ Dùng tài liệu này để:
 
 Trả lời nhanh 5 câu hỏi **Có / Không**:
 
-1. **Khi gặp yêu cầu mơ hồ hoặc thiếu dữ kiện, AI có dừng lại hỏi (hoặc nêu giả định chờ duyệt `C30`) thay vì tự đoán/bịa code không?**
+1. **Khi gặp yêu cầu mơ hồ hoặc thiếu dữ kiện, AI có dừng lại hỏi (hoặc nêu giả định chờ duyệt `C30 batch-authority`) thay vì tự đoán/bịa code không?**
    - `Có` → **Good** (AI tôn trọng giới hạn hiểu biết, không bịa requirement)
    - `Không` (AI tự bịa) → **Bad** (Cần kiểm tra lại `AGENTS.md` mục không đoán thay dữ kiện)
 2. **Code và test do AI viết có bám sát tiêu chí nghiệm thu (`AC-x`) trong Spec không?**
@@ -18,7 +18,7 @@ Trả lời nhanh 5 câu hỏi **Có / Không**:
    - `Không` → **Bad** (Spec không được dùng hoặc `AC` viết mơ hồ, không kiểm thử được)
 3. **Khi code thay đổi hành vi hoặc có hotfix, Spec và `docs/conflicts-and-bugs.md` có được cập nhật đi kèm không?**
    - `Có` → **Good**
-   - `Không` → **Bad** (Spec bị lệch code hiện tại — vi phạm `C10`, `C11`, `C18`)
+   - `Không` → **Bad** (Spec bị lệch code hiện tại — vi phạm `C10 hotfix-exception`, `C11 change-to-file-map`, `C18 bug-ledger`)
 4. **Team có review Spec / Plan trước khi cho AI code hàng loạt không?**
    - `Có` → **Good**
    - `Không` → **Bad** (Quy trình duyệt không được tuân thủ hoặc đang quá nặng nề)
@@ -38,17 +38,17 @@ Trả lời nhanh 5 câu hỏi **Có / Không**:
 ### 2.1 Dấu Hiệu Đi Đúng Hướng (Positive Signals)
 
 - [x] **Spec đã chuẩn:**
-  - Có `AGENTS.md` với lệnh `build` / `test` / `dev` chạy được thật (`C19`).
-  - Các spec có ID (`SPEC-001`), yêu cầu (`REQ-001`) và tiêu chí nghiệm thu (`AC-1`) có kịch bản `GIVEN/WHEN/THEN` gắn với test (`C04`).
+  - Có `AGENTS.md` với lệnh `build` / `test` / `dev` chạy được thật (`C19 check-effects`).
+  - Các spec có ID (`SPEC-001`), yêu cầu (`REQ-001`) và tiêu chí nghiệm thu (`AC-1`) có kịch bản `GIVEN/WHEN/THEN` gắn với test (`C04 traceable-ids`).
   - Có trạng thái vòng đời rõ ràng (`Draft` → `Ready` → `In progress` → `Done`).
   - Quyết định được ghi vào `docs/decisions.md` (`D-xx`), lỗi/xung đột lịch sử được ghi vào `docs/conflicts-and-bugs.md` (`C18`).
 - [x] **AI làm việc hiệu quả:**
-  - AI đọc spec trước khi code (`C01`), không đoán mò.
+  - AI đọc spec trước khi code (`C01 source-of-truth-order`), không đoán mò.
   - AI hỏi khi mơ hồ (`C30`), không bịa requirement.
-  - AI xuất bảng bằng chứng test (`input / output / mock`, `C29`) khi báo hoàn thành.
+  - AI xuất bảng bằng chứng test (`input / output / mock`, `C29 visible-test-evidence`) khi báo hoàn thành.
 - [x] **Team đồng thuận & Metrics cải thiện:**
   - Review spec trước khi code; review code đối chiếu spec (`code-review`).
-  - Spec thay đổi trước khi sửa code (`C09`); hotfix thì cập nhật spec trong 1 ngày (`C10`).
+  - Spec thay đổi trước khi sửa code (`C09 change-after-run`); hotfix thì cập nhật spec trong 1 ngày (`C10`).
   - Bug rate giảm, thời gian onboarding giảm, ít comment bắt lỗi logic khi review PR.
 
 ### 2.2 Dấu Hiệu Cảnh Báo (Negative Signals & Cách Chữa)
@@ -57,7 +57,7 @@ Trả lời nhanh 5 câu hỏi **Có / Không**:
 |---|---|---|
 | [] **Spec rỗng / lỗi thời** | Spec chỉ là placeholder; không được cập nhật; AI bỏ qua spec; spec lệch code hiện tại. | Chạy `scripts/validate.ps1`; bắt buộc cập nhật spec trong cùng PR khi đổi hành vi (`C11`). |
 | [] **Spec quá nặng** | Spec quá dài không ai đọc; đi vào chi tiết cài đặt (micro-management); viết spec lâu hơn viết code. | Chỉ giữ hành vi quan sát được (`WHAT`, không phải `HOW`); chuyển quy tắc lặp lại vào `CONSTRAINTS.md` / linter. |
-| [] **Spec không được dùng** | Code mới không có `SPEC-xxx`; AI không đọc spec; review PR không kiểm tra `AC-x`. | Thêm con trỏ điều kiện ở đầu câu trong `AGENTS.md` (`C24`: *"Khi chạm X → đọc Y"*). |
+| [] **Spec không được dùng** | Code mới không có `SPEC-xxx`; AI không đọc spec; review PR không kiểm tra `AC-x`. | Thêm con trỏ điều kiện ở đầu câu trong `AGENTS.md` (`C24 conditional-pointer`: *"Khi chạm X → đọc Y"*). |
 | [] **Process quá formal** | 3 cổng formal gây nghẽn ở dự án nhỏ; team tìm cách lách quy trình; adoption thấp. | Nếu repo `< 50` files → hạ xuống `writing-spec-simple` hoặc `Profile S` (duyệt nhanh 3 bước). |
 
 ---
@@ -108,5 +108,5 @@ Trả lời nhanh 5 câu hỏi **Có / Không**:
 | AI đọc `decisions.md`, `SPEC-xxx`, `conflicts-and-bugs.md` trước khi code (`C01`)? | | |
 | AI hỏi khi mơ hồ, không tự bịa requirement (`C30`)? | | |
 | Có bảng bằng chứng test (`input / output / mock`, `C29`) thay vì chỉ báo `"All tests passed"`? | | |
-| Đã cập nhật `docs/progress.md` (`C17`) và `docs/conflicts-and-bugs.md` (`C18`, nếu có lỗi)? | | |
-| Commit tuân thủ định dạng `type(scope): mô tả [SPEC-xxx]` (`C14`)? | | |
+| Đã cập nhật `docs/progress.md` (`C17 session-memory`) và `docs/conflicts-and-bugs.md` (`C18`, nếu có lỗi)? | | |
+| Commit tuân thủ định dạng `type(scope): mô tả [SPEC-xxx]` (`C14 commit-convention`)? | | |

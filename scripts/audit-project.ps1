@@ -124,7 +124,7 @@ function Invoke-ProjectAudit([string]$Project) {
 
     # Must-fill template slots only (header, stack, commands, examples, repo map, enforcement tags, date/owner, XXX- ids).
     # Other <...> in the templates are intended format strings, e.g. `ceiling: <limit + upgrade path>` or commit formats.
-    $slot = '<(t\u00EAn d\u1EF1 \u00E1n|phi\u00EAn b\u1EA3n[^<>]*|S \| M \| L|PK-[^<>]*|2\u20134 c\u00E2u[^<>]*|framework \+ major version|DB|FE|install|dev|build|test|test-one|lint|typecheck|format:check|lang|th\u00F3i quen[^<>]*|\u0111\u01B0\u1EDDng d\u1EABn file m\u1EABu[^<>]*|snippet[^<>]*|c\u00E2y 1\u20132 c\u1EA5p[^<>]*|gitleaks trong CI|CI ki\u1EC3m diff[^<>]*|lint, vd\.[^<>]*|YYYY-MM-DD|@owner)>|\bXXX-AC\d'
+    $slot = '<(t\u00EAn d\u1EF1 \u00E1n|phi\u00EAn b\u1EA3n[^<>]*|(XS \| )?S \| M \| L|PK-[^<>]*|2\u20134 c\u00E2u[^<>]*|framework \+ major version|DB|FE|install|dev|build|test|test-one|lint|typecheck|format:check|lang|th\u00F3i quen[^<>]*|\u0111\u01B0\u1EDDng d\u1EABn file m\u1EABu[^<>]*|snippet[^<>]*|c\u00E2y 1\u20132 c\u1EA5p[^<>]*|ch\u1EC9 \u0111i\u1EC1u \u0111\u1ECDc code[^<>]*|xo\u00E1 m\u1EE5c n\u00E0y[^<>]*|gitleaks trong CI|CI ki\u1EC3m diff[^<>]*|lint, vd\.[^<>]*|YYYY-MM-DD|@owner)>|\bXXX-AC\d'
     foreach ($name in 'AGENTS.md', 'CONSTRAINTS.md') {
         $p = Join-Path $Project $name
         if (Test-Path -LiteralPath $p) {

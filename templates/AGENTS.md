@@ -1,6 +1,6 @@
 # AGENTS.md — <tên dự án>
 
-> Base: writing-spec-for-ai <phiên bản, vd. v1.3.0> · Profile: <S | M | L> · Pack: <PK-… hoặc "không">
+> Base: writing-spec-for-ai <phiên bản, vd. v1.3.0> · Profile: <XS | S | M | L> · Pack: <PK-… hoặc "không">
 
 <2–4 câu: hệ thống làm gì, cho ai. Stack: <framework + major version>, <DB>, <FE>. Phiên bản chính xác: xem `package.json`, `.nvmrc`.>
 
@@ -39,20 +39,20 @@
 
 ## Ranh giới
 
-[x] **Luôn**
+**Luôn**
 - Viết test cùng code; tên test chứa AC-ID.
 - Chạy lệnh ở mục DoD trước khi báo xong.
 - Đánh dấu `ceiling: <ngưỡng chịu tải + đường nâng cấp>` khi cố ý chọn giải pháp đơn giản có giới hạn đã biết (in-memory lock, quét $O(n^2)$, polling).
 - <thói quen đúng đặc thù dự án, viết ở thể khẳng định>
 
-(warning) **Hỏi trước nếu chưa được duyệt trong chỉ dẫn/đợt hiện tại**
+**Hỏi trước nếu chưa được duyệt trong chỉ dẫn/đợt hiện tại**
 - Đổi schema dữ liệu, API công khai, cơ chế xác thực/phân quyền.
 - Đổi mặc định liên quan bảo mật.
 - Thêm dependency (trừ loại đã duyệt trong plan/decision), nâng major framework.
 - Xoá file, dữ liệu, migration đã phát hành.
 - Sửa CI, ruleset, CODEOWNERS, `CONSTRAINTS.md`, file này.
 
-(blocked) **Không bao giờ** — mỗi dòng kết bằng cơ chế chặn thật `[ép: deny|hook|lint|test|CI|branch-protection]`; chưa có thì `[ép: chưa]`, vi phạm ≥ 2 lần thì chuyển thành cơ chế chặn. Luật cần đúng mọi lúc đặt ở cơ chế chặn, không nhấn mạnh bằng chữ in hoa.
+**Không bao giờ** — mỗi dòng kết bằng cơ chế chặn thật `[ép: deny|hook|lint|test|CI|branch-protection]`; chưa có thì `[ép: chưa]`, vi phạm ≥ 2 lần thì chuyển thành cơ chế chặn. Luật cần đúng mọi lúc đặt ở cơ chế chặn, không nhấn mạnh bằng chữ in hoa.
 - Commit secret, `.env`, token; log token, mật khẩu, header Authorization. `[ép: deny + <gitleaks trong CI>]`
 - Commit file quyền cá nhân của agent (`.claude/settings.local.json`, allow-list lệnh, đường dẫn máy, mật khẩu trong lệnh đã duyệt). `[ép: .gitignore]`
 - Thêm cờ bịt miệng trình kiểm tra (`@ts-ignore`, `eslint-disable`, `# noqa`, `istanbul ignore`, `nosemgrep`, `gitleaks:allow`), thêm `.skip` hoặc xoá assertion/hạ ngưỡng để làm test xanh (không hạ chuẩn âm thầm). `[ép: <CI kiểm diff theo CONSTRAINTS.md §1>]`
@@ -63,9 +63,9 @@
 
 ## Quy trình một task
 
-1. **Phân loại chỉ dẫn trước khi đọc sâu hay sửa file.** *Rõ* (một cách hiểu về kết quả, xác định được SPEC/AC hoặc phạm vi hẹp, không chạm mục (warning) chưa duyệt) → làm luôn, không hỏi lại. *Mơ hồ* (≥ 2 cách hiểu cho ra kết quả khác nhau, không xác định được SPEC/AC lẫn phạm vi hẹp, hoặc chạm mục (warning) chưa duyệt) → tra cứu có mục tiêu để tự gỡ; vẫn mơ hồ thì chỉ trả **bản chốt nhanh ≤ 5 dòng** (kết quả hiểu được · SPEC/vùng file dự kiến · tối đa 3 điểm cần chốt, mỗi điểm kèm phương án đề xuất) rồi dừng, chưa sửa file.
+1. **Phân loại chỉ dẫn trước khi đọc sâu hay sửa file.** *Rõ* (một cách hiểu về kết quả, xác định được SPEC/AC hoặc phạm vi hẹp, không chạm mục Hỏi trước chưa duyệt) → làm luôn, không hỏi lại. *Mơ hồ* (≥ 2 cách hiểu cho ra kết quả khác nhau, không xác định được SPEC/AC lẫn phạm vi hẹp, hoặc chạm mục Hỏi trước chưa duyệt) → tra cứu có mục tiêu để tự gỡ; vẫn mơ hồ thì chỉ trả **bản chốt nhanh ≤ 5 dòng** (kết quả hiểu được · SPEC/vùng file dự kiến · tối đa 3 điểm cần chốt, mỗi điểm kèm phương án đề xuất) rồi dừng, chưa sửa file.
    Khi đã rõ: xác định spec, REQ/AC (nếu có; việc nhỏ chưa gắn spec thì ghi rõ phạm vi hẹp và cách kiểm chứng) cùng chỉ dẫn thực thi thật của người dùng; ghi một đợt hiện tại ở `docs/progress.md`. `Ready`, plan và danh sách task sẵn sàng không tự cấp quyền code.
-2. **Quyền thực thi theo đợt** — nếu người dùng chưa nêu ranh giới đợt: **khi soạn/cập nhật docs**, mỗi lượt chỉ làm một bước con rồi dừng chờ review (5a: cụm nền `AGENTS.md`/glossary/decisions · 5b: đúng **1 file SPEC** kèm cập nhật `docs/specs/README.md` · 5c: 1 file design); không viết cả cây `docs/` trong một lượt; **khi viết code**, mặc định **1 SPEC + 1 task/AC nhỏ kiểm chứng được**, làm → kiểm → báo cáo → dừng. Yêu cầu rõ làm toàn bộ spec/batch hữu hạn thì ghi đúng các task/AC được giao và hoàn tất trong phạm vi ấy.
+2. **Quyền thực thi theo đợt** — nếu người dùng chưa nêu ranh giới đợt: **khi soạn/cập nhật docs**, mỗi lượt chỉ làm một bước con rồi dừng chờ review (5a: cụm nền `AGENTS.md`/glossary/decisions · 5b: đúng **1 file SPEC** kèm cập nhật `docs/specs/README.md` · 5c: 1 file design); không viết cả cây `docs/` trong một lượt (Profile XS: 5a+5b một đợt theo `profiles.md`); **khi viết code**, mặc định **1 SPEC + 1 task/AC nhỏ kiểm chứng được**, làm → kiểm → báo cáo → dừng. Yêu cầu rõ làm toàn bộ spec/batch hữu hạn thì ghi đúng các task/AC được giao và hoàn tất trong phạm vi ấy.
 3. Kế hoạch ngắn: hành vi, vùng file, test, điều kiện dừng. Khoảng 5 file là dự kiến; sửa hàm dùng chung và các caller cần thiết trong cùng hành vi được phép, ghi lại tác động.
 4. Test + code chỉ trong đợt được phép. Subagent chỉ nhận phần việc thuộc đợt; không tự lấy task/spec tiếp theo. Rủi ro hoặc hành vi mới chưa duyệt → cập nhật phạm vi trước khi làm phần đó.
 5. **Phản biện độc lập & tự sửa trước khi báo xong:** chạy lệnh ở mục DoD, sau đó giao `git diff` + `SPEC-xx` (không kèm lời biện hộ lúc viết) cho một lượt phản biện độc lập — ưu tiên **Chéo model** bằng CLI của họ model khác (`"" | codex exec --sandbox read-only...`, `claude`, `gemini` nếu máy có sẵn; đóng `stdin` để không treo) hoặc **Phiên sạch cùng model** (subagent chỉ đọc khi không có CLI khác model) — để bắt lỗi lệch spec, thiếu biên, mock sai hoặc lỗ hổng logic; tự sửa lỗi thật trước khi báo người dùng.
@@ -107,9 +107,11 @@ Xử lý lỗi:
 
 ## Bản đồ repo
 
-```
-<cây 1–2 cấp, mỗi dòng một vai trò>
-```
+Chỉ ghi điều agent không tự thấy khi đọc repo; không chép lại cây thư mục.
+
+- <chỉ điều đọc code không thấy: thư mục sinh tự động không được sửa, ranh giới module, chỗ đặt code mới>
+- <xoá mục này nếu không có gì như vậy>
+
 
 ## Ghi đè base
 

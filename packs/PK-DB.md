@@ -35,17 +35,17 @@
 
 ## Dòng thêm vào AGENTS.md
 
-### [x] Luôn
+### Luôn
 - Viết migration mới: kiểm tra tính lũy đẳng và kiểm tra tác dụng thật trên bảng/cột sau khi chạy `{migrate-cmd}`.
 - Thêm truy vấn trong vòng lặp: gom thành batch (`WHERE id IN (...)`) hoặc `JOIN` để tránh lỗi $N+1$.
 - Thêm cột lọc/tìm kiếm thường xuyên: tạo index ngay trong cùng file migration.
 
-### (warning) Hỏi trước
+### Hỏi trước
 - Thêm, sửa, xoá bảng/cột hoặc thay đổi ràng buộc (`UNIQUE`, `NOT NULL`, `FOREIGN KEY`).
 - Sửa hoặc xoá file migration đã được commit vào nhánh chính.
 - Viết migration có thao tác xoá dữ liệu (`DROP COLUMN`, `DROP TABLE`, `DELETE`, `TRUNCATE`).
 
-### (blocked) Không bao giờ
+### Không bao giờ
 - Gọi HTTP/webhook/dịch vụ ngoài bên trong khối DB transaction đang mở.
 - Nối chuỗi trực tiếp từ biến đầu vào vào câu lệnh SQL (bắt buộc dùng parameterized query / binding).
 - Để `{migrate-cmd}` trả exit code `0` khi không áp dụng được migration hoặc khi nuốt lỗi kết nối.
@@ -53,7 +53,7 @@
 ## Mục khảo sát bổ sung (cho survey-project)
 
 - Dự án dùng DB engine nào, ORM/query builder nào?
-- Lệnh `{migrate-cmd}` và `{seed-cmd}` thực chất làm gì? Chạy thử hoặc đọc code xem có nuốt lỗi trả exit 0 không (bài học **Kiểm tác dụng lệnh vận hành**, `C19`)?
+- Lệnh `{migrate-cmd}` và `{seed-cmd}` thực chất làm gì? Chạy thử hoặc đọc code xem có nuốt lỗi trả exit 0 không (bài học **Kiểm tác dụng lệnh vận hành**, `C19 check-effects`)?
 - Đã có migration nào sửa đè lên file migration cũ hoặc `DROP` trực tiếp không qua Expand–Migrate–Contract chưa?
 - Có chỗ nào gọi `fetch` / gửi mail / bắn queue bên trong `db.transaction(...)` không?
 

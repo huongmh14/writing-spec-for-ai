@@ -48,6 +48,37 @@ try {
     Write-FixtureFile 'SKILL.md' $entry
     Write-FixtureFile $skillPath ($skill + ("`n" * 111))
     Assert-Gate 1 @('[RATCHET]')
+    Write-FixtureFile $skillPath $skill
+
+    # Law registry: an unknown code, a bare first mention and a wrong slug must each fail.
+    $dropped = 'C3' + '2'  # assembled so the [RETIRED] gate does not flag this script
+    Write-FixtureFile 'references/law-fixture.md' "Uses ``C99``, then ``C17`` bare, then ``C30 wrong-slug``, ``C18 bug-ledger`` then ``C18 wrong``, and ``C30/$dropped``.`n"
+    Assert-Gate 1 @('uses unknown or dropped law C99', 'first mention of C17 in references/law-fixture.md', 'writes C30 wrong-slug', 'writes C18 wrong', "dropped law $dropped in ``C30/$dropped``")
+    Remove-Item -LiteralPath (Join-Path $fixture 'references/law-fixture.md')
+    $baseKit = [IO.File]::ReadAllText((Join-Path $fixture 'references/base-kit.md'))
+    Write-FixtureFile 'references/base-kit.md' ($baseKit -replace '(?m)^\| C05 \| `ac-status` \|', '| C05 | — |')
+    Assert-Gate 1 @('lists 30 law slugs (expected 31')
+    Write-FixtureFile 'references/base-kit.md' $baseKit
+    # Main-path token ratchet: growing a main-path template past the budget must fail.
+    $agentsTpl = [IO.File]::ReadAllText((Join-Path $fixture 'templates/AGENTS.md'))
+    Write-FixtureFile 'templates/AGENTS.md' ($agentsTpl + ('x' * 40000))
+    Assert-Gate 1 @('[BUDGET] main path is')
+    Write-FixtureFile 'templates/AGENTS.md' $agentsTpl
+    Assert-Gate 0 @('ALL CHECKS PASSED')
+
+    # Lean-installed layout (sub-skills renamed to sub-skill.md, links rewritten) must pass the same gate.
+    $lean = Join-Path $fixture 'lean-layout'
+    New-Item -ItemType Directory -Path $lean | Out-Null
+    Get-ChildItem -LiteralPath $fixture -Force | Where-Object { $_.Name -ne 'lean-layout' } | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $lean -Recurse -Force }
+    Get-ChildItem -LiteralPath (Join-Path $lean 'skills') -Recurse -File -Filter 'SKILL.md' | Rename-Item -NewName 'sub-skill.md'
+    Get-ChildItem -LiteralPath $lean -Recurse -File -Filter '*.md' | ForEach-Object {
+        $t = [IO.File]::ReadAllText($_.FullName)
+        $n = $t -replace '(?<=(skills/|\.\./)[a-z0-9-]+/)SKILL\.md', 'sub-skill.md'
+        if ($n -ne $t) { [IO.File]::WriteAllText($_.FullName, $n, $utf8) }
+    }
+    $leanOut = & $shell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $lean 'scripts/validate.ps1') 2>&1
+    if ($LASTEXITCODE -ne 0 -or -not ($leanOut -join "`n").Contains('Main path (new project docs, 15 files)')) { throw "Lean layout should pass the gate:`n$($leanOut -join "`n")" }
+    Remove-Item -LiteralPath $lean -Recurse -Force
     # Execute the real standalone-copy block with workspace-local targets, avoiding global installs.
     $tokens = $null; $parseErrors = $null
     $ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $root 'install.ps1'), [ref]$tokens, [ref]$parseErrors)

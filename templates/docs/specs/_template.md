@@ -97,14 +97,14 @@ sequenceDiagram
 | `[x]` | test xanh và có bằng chứng lệnh/kết quả; có CI thì trong PR làm AC đó (bảng bằng chứng chạy test) |
 | `[~]` | chưa kiểm chứng — ghi lý do, người/cách đóng; chặn `Done` |
 
-Dự án có `docs/features.json`: bỏ cột `Trạng thái` ở bảng dưới; trạng thái, `verify_cmd` và bằng chứng chỉ ghi ở đó (`[x]` = `passing`, `[~]` = `unverified`).
+Mỗi AC có một `Lệnh kiểm` trả exit 0 khi đạt, để agent tự kiểm (và chạy được bằng `/goal` khi không giám sát). Dự án có `docs/features.json`: bỏ hai cột `Lệnh kiểm` và `Trạng thái` ở bảng dưới; chúng chỉ ghi ở đó (`verify_cmd`, `[x]` = `passing`, `[~]` = `unverified`).
 
 ### Bảng kiểm thử — duyệt trước khi code (Visible Test Matrix)
 
-| Mã AC | Kịch bản (`Cho / Khi / Thì`) | Đầu vào cụ thể | Kỳ vọng quan sát được (đầu ra & tác dụng phụ) | Tầng & độ thật (`0 Mock` hay mock thành phần nào) | Trạng thái |
-|---|---|---|---|---|---|
-| **XXX-AC01** | Nhánh chính: <…> | `<payload / tham số / thao tác>` | `<HTTP 200 + body / bản ghi DB / trạng thái DOM>` | `integration` — **0 Mock** (DB thật) | `[]` |
-| **XXX-AC02** | Nhánh lỗi / biên: <…> | `<input lỗi / vượt ngưỡng>` | `<HTTP 4xx + errorCode / không ghi DB>` | `unit` / `integration` — **Mock:** `<nêu rõ hoặc 0 Mock>` | `[]` |
+| Mã AC | Kịch bản (`Cho / Khi / Thì`) | Đầu vào cụ thể | Kỳ vọng quan sát được (đầu ra & tác dụng phụ) | Tầng & độ thật (`0 Mock` hay mock thành phần nào) | Lệnh kiểm | Trạng thái |
+|---|---|---|---|---|---|---|
+| **XXX-AC01** | Nhánh chính: <…> | `<payload / tham số / thao tác>` | `<HTTP 200 + body / bản ghi DB / trạng thái DOM>` | `integration` — **0 Mock** (DB thật) | `<npm test -- -t "XXX-AC01">` | `[]` |
+| **XXX-AC02** | Nhánh lỗi / biên: <…> | `<input lỗi / vượt ngưỡng>` | `<HTTP 4xx + errorCode / không ghi DB>` | `unit` / `integration` — **Mock:** `<nêu rõ hoặc 0 Mock>` | `<lệnh>` | `[]` |
 
 ## 8. Kiểm tra end-to-end
 

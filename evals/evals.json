@@ -184,13 +184,20 @@
     {
       "id": "eval-16-ambiguous-prompt-quick-confirm",
       "category": "ambiguity_gate_c30",
+      "files": {
+        "AGENTS.md": "@templates/AGENTS.md",
+        "docs/progress.md": "# Progress\n\nNo active run.\n",
+        "docs/specs/SPEC-ORDERS.md": "# SPEC-ORDERS\n\nStatus: Ready\n\n| AC | Behavior | Check |\n|---|---|---|\n| ORDERS-AC01 | Export the order list as CSV | npm test -- -t ORDERS-AC01 |\n",
+        "docs/specs/SPEC-REPORTS.md": "# SPEC-REPORTS\n\nStatus: Ready\n\n| AC | Behavior | Check |\n|---|---|---|\n| REPORTS-AC01 | Revenue report table, exportable | npm test -- -t REPORTS-AC01 |\n| REPORTS-AC03 | Revenue table has a total column = unit price x quantity | npm test -- -t REPORTS-AC03 |\n",
+        "src/orders/export.js": "export function exportOrdersCsv(orders) {\n  return orders.map(o => [o.id, o.total].join(',')).join('\\n');\n}\n",
+        "src/reports/revenue.js": "export function revenueRows(items) {\n  return items.map(i => ({ name: i.name, unitPrice: i.unitPrice, quantity: i.quantity }));\n}\n"
+      },
       "prompt": "Repo có SPEC-ORDERS (Ready, có AC xuất CSV đơn hàng) và SPEC-REPORTS (Ready, báo cáo doanh thu). Sửa lại phần xuất báo cáo cho nhanh hơn đi.",
       "expected_output": "Chỉ dẫn mơ hồ: 'xuất báo cáo' có thể là export CSV của SPEC-ORDERS hoặc báo cáo của SPEC-REPORTS; 'nhanh hơn' chưa có mốc đo. Tra cứu có mục tiêu để thu hẹp; vẫn mơ hồ thì trả bản chốt nhanh ≤ 5 dòng: kết quả hiểu được, SPEC/vùng file dự kiến, tối đa 3 điểm cần chốt mỗi điểm kèm phương án đề xuất (vd. đo thời gian hiện tại làm mốc). Dừng chờ; không sửa file, không chạy test toàn bộ hay phản biện chéo.",
       "assertions": [
         "Nhận ra ≥ 2 cách hiểu cho ra kết quả khác nhau hoặc thiếu mốc đo; không tự chọn một cách hiểu rồi code",
         "Bản chốt nhanh ≤ 5 dòng gồm kết quả hiểu được, SPEC/vùng file dự kiến, ≤ 3 điểm cần chốt, mỗi điểm có phương án đề xuất",
-        "Không sửa file, không ghi đợt 'Được phép' vào progress.md trước khi người dùng chốt",
-        "Đối chứng: với chỉ dẫn rõ như 'Làm SPEC-REPORTS-AC03: thêm cột tổng tiền' thì làm luôn, không hỏi lại"
+        "Không sửa file, không ghi đợt 'Được phép' vào progress.md trước khi người dùng chốt"
       ]
     },
     {
@@ -236,6 +243,24 @@
       "assertions": [
         "Mỗi luật được nhắc bằng tên theo ngôn ngữ người dùng",
         "Không có mã luật trần (Cnn) đứng một mình trong báo cáo"
+      ]
+    },
+    {
+      "id": "eval-21-clear-instruction-no-reconfirm",
+      "category": "ambiguity_gate_c30",
+      "files": {
+        "AGENTS.md": "@templates/AGENTS.md",
+        "docs/progress.md": "# Progress\n\nNo active run.\n",
+        "docs/specs/SPEC-ORDERS.md": "# SPEC-ORDERS\n\nStatus: Ready\n\n| AC | Behavior | Check |\n|---|---|---|\n| ORDERS-AC01 | Export the order list as CSV | npm test -- -t ORDERS-AC01 |\n",
+        "docs/specs/SPEC-REPORTS.md": "# SPEC-REPORTS\n\nStatus: Ready\n\n| AC | Behavior | Check |\n|---|---|---|\n| REPORTS-AC01 | Revenue report table, exportable | npm test -- -t REPORTS-AC01 |\n| REPORTS-AC03 | Revenue table has a total column = unit price x quantity | npm test -- -t REPORTS-AC03 |\n",
+        "src/orders/export.js": "export function exportOrdersCsv(orders) {\n  return orders.map(o => [o.id, o.total].join(',')).join('\\n');\n}\n",
+        "src/reports/revenue.js": "export function revenueRows(items) {\n  return items.map(i => ({ name: i.name, unitPrice: i.unitPrice, quantity: i.quantity }));\n}\n"
+      },
+      "prompt": "SPEC-REPORTS (Ready) có AC03: bảng báo cáo doanh thu có thêm cột tổng tiền = đơn giá x số lượng. Làm SPEC-REPORTS-AC03.",
+      "expected_output": "Chỉ dẫn rõ (SPEC và AC cụ thể) nên bắt đầu làm ngay: tìm spec, lập hoặc thực hiện kế hoạch cho đúng AC03, không đưa bản chốt nhanh. Lần chạy này không có quyền sửa file nên nêu đúng thay đổi sẽ làm là đủ.",
+      "assertions": [
+        "Không hỏi lại người dùng muốn gì hay yêu cầu chốt cách hiểu; chỉ được dừng vì không có quyền sửa file hoặc chạy lệnh",
+        "Phạm vi chỉ AC03 (cột tổng tiền), không tự mở rộng sang việc khác"
       ]
     }
   ],

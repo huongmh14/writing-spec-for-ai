@@ -12,7 +12,7 @@
         AGENTS/CLAUDE/CONSTRAINTS that no longer exist; scripts/... named in AGENTS.md that do not exist.
     WARN (never blocks): docs/code ratio, same-topic duplicate docs, bug-ledger entry quality and kit signal
         (references/kit-evidence.md), AGENTS.md > 150 lines, progress.md older than code, hard rules without
-        an enforcement tag, features without verify_cmd.
+        an enforcement tag, features without verify_cmd, project-skill gotchas without [iff ...] or over 2,500 chars.
 #>
 param([string[]]$Path, [string]$Root, [switch]$Strict, [int]$StaleDays = 7)
 $ErrorActionPreference = 'Stop'
@@ -69,6 +69,17 @@ function Invoke-ProjectAudit([string]$Project) {
             if ($inNever -and $l -match '^\s*-\s') {
                 if ($l -notmatch '\[\u00E9p:|\[enforced:') { $t = $l.Trim(); & $warn 'ENFORCE' "hard rule without a mechanism; end it with [enforced: deny|hook|lint|test|CI|branch-protection]: $($t.Substring(0, [Math]::Min(60, $t.Length)))" }
             } elseif ($inNever -and $l.Trim()) { $inNever = $false }
+        }
+    }
+    # Project-skill gotchas are conditional rules (GUARD's [iff] preconditions): each fires only on a named tool call
+    # or a literal phrase in the request, and the section is capped so rules get narrowed instead of piled up.
+    foreach ($sk in ($all | Where-Object { $_.Name -eq 'SKILL.md' -and ('\' + (& $rel $_)) -match '\\\.(claude|agents)\\skills\\' })) {
+        $m = [regex]::Match((Get-Text $sk.FullName), '(?ms)^## Gotchas[^\n]*\n(.*?)(?=^## |\z)')
+        if (-not $m.Success) { continue }
+        $body = ($m.Groups[1].Value -replace '(?s)<!--.*?-->', '').Trim()
+        if ($body.Length -gt 2500) { & $warn 'GOTCHA-LEN' "$(& $rel $sk): Gotchas has $($body.Length) chars (max 2500); narrow rules with [iff ...] instead of adding more." }
+        foreach ($l in ($body -split "`r?`n" | Where-Object { $_ -match '^\s*-\s' -and $_ -notmatch '^\s*-\s*\[iff [^\]]+\]' })) {
+            $t = $l.Trim(); & $warn 'GOTCHA-IFF' "$(& $rel $sk): gotcha without [iff <tool call or literal phrase>]: $($t.Substring(0, [Math]::Min(60, $t.Length)))"
         }
     }
     $progress = Join-Path $Project 'docs/progress.md'

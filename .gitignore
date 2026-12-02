@@ -2,3 +2,5 @@ dist/
 .DS_Store
 Thumbs.db
 *.tmp
+eval-cases/
+evals/results/

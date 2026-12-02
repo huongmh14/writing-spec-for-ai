@@ -25,8 +25,10 @@ Việc cần phán đoán (review, thiết kế) → nguyên tắc + ví dụ. -
 
 ## Gotchas
 
-<!-- Sửa code đụng tới một gotcha thì sửa/xoá gotcha đó trong cùng PR. Gotcha sai còn hại hơn không có. -->
+<!-- Sửa code đụng tới một gotcha thì sửa/xoá gotcha đó trong cùng PR. Gotcha sai còn hại hơn không có.
+Mỗi gotcha mở đầu bằng [iff <điều kiện>]: một lời gọi tool sắp chạy hoặc một cụm chữ nguyên văn trong yêu cầu, không viết "khi cần".
+Gotcha đúng nhưng gây lỗi ở tình huống khác: thu hẹp [iff], đừng xoá. Cả mục ≤ 2.500 ký tự (audit-project báo GOTCHA-IFF, GOTCHA-LEN). -->
 
-- <triệu chứng> → <nguyên nhân> → <cách tránh> · kiểm lần cuối YYYY-MM-DD
+- [iff <lời gọi tool hoặc cụm chữ cụ thể>] <triệu chứng> → <nguyên nhân> → <cách tránh> · kiểm lần cuối YYYY-MM-DD
 
 <!-- Kỹ năng chung (TDD, debug, review): gọi tên skill global, không chép lại. -->

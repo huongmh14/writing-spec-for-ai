@@ -28,6 +28,8 @@ Repo này chứa skill `writing-spec-for-ai` (bộ điều phối) cùng các sk
 bash scripts/skill-health-check.sh   # validate license, When-NOT-to-use, cấu trúc
 ```
 
+Sửa hành vi skill (SKILL.md, sub-skill, references, packs): trước khi đề xuất, đọc `evals/rejected-edits.jsonl` (12 dòng cuối) để không lặp sửa đổi đã bị bác. Trước khi commit, chạy `powershell -File scripts/eval-gate.ps1 -Run -Promote -Note "<IMP-xx: sửa gì>"` (gọi model, tốn phí). FAIL: sửa ca LOCKED/REGRESSED trước, ca UNSOLVED là mục tiêu kế tiếp.
+
 ## Quy ước
 
 - Một sự thật một chỗ: file khác trỏ bằng link/ID, không copy nội dung.

@@ -115,7 +115,7 @@ try {
         finally { $ErrorActionPreference = $old }
     }
     $set = 'build/audit-set'
-    foreach ($d in "$set/bad/docs/specs", "$set/bad/tests", "$set/json-array/docs", "$set/json-broken/docs", 'build/audit-good/docs/specs', 'build/audit-good/tests') {
+    foreach ($d in "$set/bad/docs/specs", "$set/bad/tests", "$set/json-array/docs", "$set/json-broken/docs", 'build/audit-good/docs/specs', 'build/audit-good/tests', "$set/bad/.claude/skills/x", 'build/audit-good/.claude/skills/x') {
         New-Item -ItemType Directory -Force -Path (Join-Path $fixture $d) | Out-Null
     }
     $row = { param($id) "| **$id** | main | x | y | unit | ``[]`` |" }
@@ -124,6 +124,7 @@ try {
     Write-FixtureFile "$set/bad/docs/specs/SPEC-01.md" ((& $row 'APP-AC01'), (& $row 'APP-AC01'), (& $row 'APP-AC10') -join "`n")
     Write-FixtureFile "$set/bad/docs/specs/SPEC-02.md" (& $row 'APP-AC10')
     Write-FixtureFile "$set/bad/docs/features.json" '{"features":[{"id":"APP-AC01","status":"passing","evidence":"","verify_cmd":"npm test"},{"id":"APP-AC01","status":"todo","verify_cmd":"npm test"},{"id":"APP-AC1","status":"todo","verify_cmd":"npm test"},{"id":"APP-AC10","status":"done","verify_cmd":"npm test"}]}'
+    Write-FixtureFile "$set/bad/.claude/skills/x/SKILL.md" ("# X`n`n## Gotchas`n`n- migrations break -> lock -> run alone`n- [iff npm run seed] " + ('x' * 2600) + "`n")
     Write-FixtureFile "$set/json-array/AGENTS.md" "# A`n"
     Write-FixtureFile "$set/json-array/docs/features.json" '[]'
     Write-FixtureFile "$set/json-broken/AGENTS.md" "# B`n"
@@ -131,15 +132,60 @@ try {
     $r = Invoke-Audit @('-Root', (Join-Path $fixture $set), '-Strict')
     if ($r[0] -ne 1) { throw "audit -Strict should fail broken projects:`n$($r[1])" }
     $expect = '[PLACEHOLDER]', '[ENFORCE]', 'scripts\missing.ps1', 'scripts\gone.ps1', '[PATH]', 'APP-AC01 appears twice in one table', 'APP-AC10 is defined in several specs',
-        'APP-AC01 is passing without evidence', 'APP-AC01 appears twice.', 'APP-AC1 is not defined', "status 'done'", 'must be an object with a "features" array', 'not valid JSON'
+        'APP-AC01 is passing without evidence', 'APP-AC01 appears twice.', 'APP-AC1 is not defined', "status 'done'", 'must be an object with a "features" array', 'not valid JSON', '[GOTCHA-IFF]', '[GOTCHA-LEN]'
     foreach ($msg in $expect) { if (-not $r[1].Contains($msg)) { throw "audit missed '$msg'`n$($r[1])" } }
     Write-FixtureFile 'build/audit-good/AGENTS.md' "# App`nnpm test`n`n**Never**`n- Commit secrets. [enforced: deny]`n"
     Write-FixtureFile 'build/audit-good/docs/specs/SPEC-01.md' ((& $row 'APP-AC01'), '', '| AC | Test | Command | Result |', '| **APP-AC01** | a.test.ts:1 | npm test | PASS |' -join "`n")
     Write-FixtureFile 'build/audit-good/docs/specs/README.md' '| APP-AC01 | see SPEC-01 |'
     Write-FixtureFile 'build/audit-good/tests/fake.ps1' "`$p = `"$gone`""
+    Write-FixtureFile 'build/audit-good/.claude/skills/x/SKILL.md' "# X`n`n## Gotchas`n`n<!-- note -->`n`n- [iff npm run migrate] lock timeout -> parallel run -> run alone`n`n## Next`n- plain bullet outside Gotchas`n"
     Write-FixtureFile 'build/audit-good/docs/features.json' '{"features":[{"id":"APP-AC01","status":"passing","evidence":"npm test -> 3 passed","verify_cmd":"npm test"}]}'
     $r = Invoke-Audit @('-Root', (Join-Path $fixture 'build/audit-good'), '-Strict')
     if ($r[0] -ne 0 -or $r[1] -match '(ERR  |WARN )\[' -or -not $r[1].Contains('audit-good  ERR=0 WARN=0')) { throw "audit should pass a clean project audited as its own -Root:`n$($r[1])" }
+
+    # eval-gate: GUARD-style regression gate on saved result matrices (no model calls).
+    $gate = Join-Path $fixture 'scripts/eval-gate.ps1'
+    $gateLedger = Join-Path $fixture 'evals/rejected-edits.jsonl'
+    function Invoke-Gate([string[]]$GateArgs) {
+        $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+        try { $o = & $shell -NoProfile -ExecutionPolicy Bypass -File $gate @GateArgs 2>&1 | Out-String; return @($LASTEXITCODE, $o) }
+        finally { $ErrorActionPreference = $old }
+    }
+    function Write-Matrix($name, $evals, $runs = 5) {
+        $m = [ordered]@{ commit = $name; runs = $runs; evals = [ordered]@{} }
+        foreach ($k in $evals.Keys) { $m.evals[$k] = [ordered]@{ sig = 's'; pass = @($evals[$k]) } }
+        Write-FixtureFile "evals/$name.json" ($m | ConvertTo-Json -Depth 5)
+        return (Join-Path $fixture "evals/$name.json")
+    }
+    $base = Write-Matrix 'm-base' ([ordered]@{ A = @(1, 1); B = @(0.67, 0); C = @(1, 0.67); D = @(0, 0) })
+    $cases = @(
+        @('m-same', ([ordered]@{ A = @(1, 1); B = @(0.67, 0); C = @(1, 0.67); D = @(0, 0) }), 0, @('GATE PASS', 'UNSOLVED  B a1')),
+        @('m-locked', ([ordered]@{ A = @(0, 1); B = @(0.67, 0); C = @(1, 0.67); D = @(0, 0) }), 1, @('LOCKED    A a0', 'GATE FAIL: LOCKED')),
+        @('m-hurt2', ([ordered]@{ A = @(1, 1); B = @(0, 0); C = @(1, 0); D = @(0, 0) }), 1, @('REGRESSED B a0', 'HURT>1')),
+        @('m-trade', ([ordered]@{ A = @(1, 1); B = @(0, 0); C = @(1, 0.67); D = @(1, 1) }), 0, @('HURT      B', 'FIXED     D a1', 'GATE PASS')),
+        @('m-small', ([ordered]@{ A = @(1, 1); B = @(0, 0); C = @(1, 0.67); D = @(0.33, 0) }), 1, @('gain<=hurt')),
+        @('m-missing', ([ordered]@{ A = @(1, 1); B = @(0.67, 0); C = @(1, 0.67) }), 1, @('MISSING   D'))
+    )
+    foreach ($c in $cases) {
+        $r = Invoke-Gate @('-Old', $base, '-New', (Write-Matrix $c[0] $c[1]), '-Note', "test $($c[0])")
+        if ($r[0] -ne $c[2]) { throw "eval-gate $($c[0]) exit $($r[0]), expected $($c[2]):`n$($r[1])" }
+        foreach ($msg in $c[3]) { if (-not $r[1].Contains($msg)) { throw "eval-gate $($c[0]) missed '$msg'`n$($r[1])" } }
+    }
+    $logged = @(Get-Content -LiteralPath $gateLedger -Encoding UTF8)
+    if ($logged.Count -ne 4 -or -not ($logged -join "`n").Contains('"note":"test m-locked"')) { throw "rejected-edits ledger should hold the 4 rejected edits:`n$($logged -join "`n")" }
+    $r = Invoke-Gate @('-Old', $base, '-New', (Join-Path $fixture 'evals/m-locked.json'), '-Note', 'test m-locked')
+    if (@(Get-Content -LiteralPath $gateLedger).Count -ne 4) { throw 'rejected-edits ledger must not log the same edit twice' }
+    $r = Invoke-Gate @('-Old', (Write-Matrix 'm-3run' ([ordered]@{ A = @(1, 1) }) 3), '-New', (Write-Matrix 'm-3run-new' ([ordered]@{ A = @(0, 1) })))
+    if ($r[0] -ne 1 -or $r[1].Contains('LOCKED    A') -or -not $r[1].Contains('REGRESSED A a0')) { throw "a baseline under 5 runs must not lock assertions:`n$($r[1])" }
+    $r = Invoke-Gate @('-Old', $base, '-New', (Join-Path $fixture 'evals/m-trade.json'), '-Promote')
+    if ([IO.File]::ReadAllText($base) -ne [IO.File]::ReadAllText((Join-Path $fixture 'evals/m-trade.json'))) { throw "-Promote should replace the baseline on PASS`n$($r[1])" }
+    $r = Invoke-Gate @('-BuildOnly')
+    $suite = Get-Content (Join-Path $fixture 'evals/evals.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $graders = @(Get-ChildItem (Join-Path $fixture 'eval-cases') -Recurse -Filter 'a*.md' | Where-Object { $_.Directory.Name -eq 'graders' })
+    $want = ($suite.evals | ForEach-Object { @($_.assertions).Count } | Measure-Object -Sum).Sum
+    if ($r[0] -ne 0 -or $graders.Count -ne $want) { throw "eval-gate -BuildOnly should write one grader per assertion ($want), got $($graders.Count):`n$($r[1])" }
+    $fx = @(Get-ChildItem (Join-Path $fixture 'eval-cases') -Recurse -Filter 'fixture.sh')
+    if ($fx.Count -ne @($suite.evals | Where-Object files).Count -or -not (Get-Content $fx[0].FullName -Raw).Contains('base64 -d')) { throw 'eval-gate -BuildOnly should write a scaffold script for each case with files' }
     Write-Host 'PASS: translated triggers accepted; invalid descriptions, missing C17 and oversized skills rejected; standalone local assets preserved; audit-project catches every ERR code and passes a clean project.'
 } finally {
     # The only recursive removal is the exact workspace-local fixture created above.

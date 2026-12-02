@@ -95,3 +95,15 @@ User-reported runtime symptoms remain unverified here; see [spec provenance](spe
 
 - Observed 2026-11-24 while adding law slugs: SKILL.md called `C17 session-memory` "context economy" while the registry named it "Session memory"; 112 of 182 first mentions across 28 files had no name at all, so the "meaning before code" rule was prose only.
 - Fix: registry slugs plus `validate.ps1` [LAWS] (unknown/dropped code, bare first mention, wrong slug); negative fixtures in `scripts/test-validation.ps1`. No commit: fixed in this batch. Kit signal: `kit-ignored` (rule existed, unenforced) · full · this batch.
+
+## EVAL-001 - Eval cases never loaded the skill: fixed before commit
+
+- Observed 2026-11-26 in the first `eval-gate.ps1` smoke run (eval-16, haiku). The trace showed 8 turns of Glob/Grep for SPEC-REPORTS in the empty eval sandbox and no `Skill` call, so the score did not depend on the kit at all. Two smaller findings in the same run: `claude plugin eval --eval-dir` rejects names starting with a dot, and a Vietnamese string in a BOM-less `.ps1` breaks the Windows PowerShell 5.1 parser.
+- Root cause: `evals.json` prompts describe a project that the sandbox does not contain; nothing told the agent it was a simulated scenario.
+- Fix: each generated case starts with one ASCII line (simulated scenario, empty folder, use the skill); folder renamed `eval-cases/`. Re-run trace: `Skill writing-spec-for-ai` is the first tool call, 2/4 assertions pass on haiku. No commit: caught before commit. Mechanical check: `scripts/test-validation.ps1` runs `eval-gate.ps1 -BuildOnly` (parses the script, 69 graders); smoke command `powershell -File scripts/eval-gate.ps1 -Run -Runs 1 -Model haiku -Case eval-16-ambiguous-prompt-quick-confirm -Old <scratch>.json -Promote`. Kit signal: `kit-caught` (smoke run before baseline) · full · this batch.
+
+## EVAL-002 - Cases about project files ran in an empty folder: fixed before commit
+
+- Observed 2026-11-26: eval-16 a1 never passed and eval-21 a0 mostly failed because the agent stopped to ask for the repository. A hint telling it to treat the stated facts as read made one answer claim a change it never made; reverted.
+- Root cause: the scenario described files the sandbox did not contain. The kit folder, including `evals/evals.json`, was also readable by the agent under test.
+- Fix: `files` fixtures plus a temp copy of the kit without `evals/` and `docs/`. No commit: caught before commit. Mechanical check: `scripts/test-validation.ps1` asserts a scaffold script per case with files. Kit signal: `kit-caught` (smoke run) · full · this batch.

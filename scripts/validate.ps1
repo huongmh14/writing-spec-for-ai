@@ -351,7 +351,7 @@ if ($mainBudget -gt 0 -and $mainTokens -gt $mainBudget) { $failures += "[BUDGET]
 Write-Host ("Main path (new project docs, {0} files): {1} chars (~{2} tokens, max {3})." -f $mainPath.Count, $mainChars, $mainTokens, $mainBudget) -ForegroundColor Gray
 Write-Host ("Checked {0} Markdown files, {1} Skills, {2} Subagents, {3} JSON manifests." -f $allMd.Count, $skillFiles.Count, $agentFiles.Count, $jsonFiles.Count) -ForegroundColor Gray
 Write-Host ("Description metadata ({0} skills): {1} chars (~{2} tokens). Lean install preloads only SKILL.md; the rest only with -Standalone" -f $skillFiles.Count, $totalSkillDescChars, [math]::Round($totalSkillDescChars / 3.0)) -ForegroundColor Gray
-Write-Host "Behavioral eval prompts checked structurally only; no model run or behavior score." -ForegroundColor Gray
+Write-Host "Behavioral eval prompts checked structurally only here; behavior score and regression gate: scripts/eval-gate.ps1 -Run (model calls)." -ForegroundColor Gray
 
 if ($failures.Count -gt 0) {
     Write-Host "`nVALIDATION FAILED ($($failures.Count) issues):" -ForegroundColor Red

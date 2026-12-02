@@ -43,3 +43,16 @@ Date: 2026-11-24. Status: Applied (batch IMP-BATCH2-20261124). User chose option
 - Profile XS (profiles.md): small low-risk changes get one approval (proposal + clean-session critique together) and replace Gate 3 with running each AC's check first.
 - Law codes stay the stable id; each has a registry slug in base-kit section 3 (Ruff-style code + name). The first mention per file is `Cnn slug`; reports to users use the name in their language. Rejected: renaming codes to slugs only (616 uses, 15 project files would break).
 - `validate.ps1` ratchets the main path at 33,000 tokens (measured ~32.6k, chars/3.0). The 20k target needs ~40% cuts of core templates; deferred until an eval runner can show the cuts do not degrade behaviour.
+
+## D-08 - Behaviour edits to the kit pass a GUARD-style regression gate
+
+Date: 2026-11-26. Status: Applied (batch IMP-BATCH3-20261126). Source: GUARD, arXiv 2611.23476 (Google Cloud, 2026), read from the paper, not only the summary post.
+
+- Runner: `claude plugin eval` (already installed), not a new runner. `evals.json` stays the single source; `scripts/eval-gate.ps1` generates the cases into a gitignored `eval-cases/` and deletes them after the run.
+- Each assertion is one grader, so results are per assertion, not one score per case. An assertion passes when most runs pass it.
+- Gate: an assertion that passed every run of a ≥ 5-run baseline and now fails (LOCKED) blocks; a removed eval (MISSING) blocks; at most 1 eval may drop more than 15 points, and then the mean gain must beat the hurt. These are GUARD's defaults (h_max = 1, delta_noise = 15). Hurt = sum of hurt drops / gated evals is our reading of their Soft-HURT gate.
+- Rejected edits go to `evals/rejected-edits.jsonl`; read the last 12 before proposing an edit (GUARD's read-back cap).
+- Project rules: gotchas take an `[iff <tool call or literal phrase>]` precondition and the section is capped at 2,500 chars (GUARD's B_W ≈ 2,400–4,200). A right gotcha that misfires is narrowed, not deleted.
+- Not taken: M ≥ 2 parallel candidate rule files per round (each costs a full eval run; only worth it for large edits such as IMP-07 cuts); GUARD's automatic rule-proposer loop (the kit is edited by people with an agent, not by an unattended optimiser).
+- Eval cases get one ASCII context line ("simulated scenario, empty folder, use the skill"): without it the agent searched the empty sandbox and never loaded the skill (EVAL-001), so the gate would measure nothing.
+- Update 2026-11-26: a case may carry `files` in evals.json (`@path` copies a kit file). The gate writes them through `context.scaffold_script` (`--scaffold`, needs Git Bash). Runs use a temp copy of the kit without `evals/` and `docs/`, so the agent cannot read expected answers. The signature now covers prompt and files, not only assertions. LOCKED needs a 5-run baseline.

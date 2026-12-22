@@ -62,7 +62,10 @@ foreach ($rt in $RawTargets) {
     }
 }
 
-$ExcludeItems = @(".git", ".github", "dist")
+$ExcludeItems = @(".git", ".github", "dist", ".omc")
+# Installed copies have no .git, so stamp the exact source version for docs/measure.md entries. "-dirty" = uncommitted edits.
+$KitVersion = if (Test-Path (Join-Path $SourceDir ".git")) { git -C $SourceDir describe --tags --always --dirty } else { $null }
+if (-not $KitVersion) { $KitVersion = "unknown" }
 $SubSkills = Get-ChildItem -Path (Join-Path $SourceDir "skills") -Directory
 
 Write-Host "[2/4] Installing main orchestrator skill ($SkillName)..." -ForegroundColor Yellow
@@ -78,6 +81,7 @@ foreach ($Target in $Targets) {
     Get-ChildItem -Path $SourceDir -Force | Where-Object { $ExcludeItems -notcontains $_.Name } | ForEach-Object {
         Copy-Item -Path $_.FullName -Destination $Dest -Recurse -Force
     }
+    [System.IO.File]::WriteAllText((Join-Path $Dest "KIT-VERSION"), "$KitVersion`n", (New-Object System.Text.UTF8Encoding($false)))
     $TplSkill = Join-Path $Dest "templates\project-skill\SKILL.md"
     if (Test-Path $TplSkill) {
         Move-Item -LiteralPath $TplSkill -Destination (Join-Path $Dest "templates\project-skill\SKILL.template.md") -Force

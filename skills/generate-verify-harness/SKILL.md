@@ -10,7 +10,7 @@ Output:
 1. `.agents/skills/verify-<app-name>/SKILL.md` (mirrored to `.claude/skills/` or `.cursor/skills/` if the project uses them).
 2. A verification feature map `.agents/skills/verify-<app-name>/features/README.md` with 3-5 main flows.
 
-> Origin of the idea (internal reference skills, not evidence): `pstack/create-verification-skill`, `playwright`; Core rule **Check the effect of operational commands** (`C19` - verify the real effect, not just the exit code).
+> Origin of the idea (internal reference skills, not evidence): `pstack/create-verification-skill`, `playwright`; Core rule **Check the effect of operational commands** (`C19 check-effects` - verify the real effect, not just the exit code).
 
 ## 1. Survey the control mechanism from the repo (never ask what the code already answers)
 
@@ -28,7 +28,7 @@ Write it for **the next agent who knows nothing about the app** (leave no `<...>
 1. **Launch:** the full start command and how to confirm the system is ready to serve.
 2. **Doctor:** one read-only command running in `< 3 seconds` that answers *"is this instance alive, on the latest build, and ready for testing?"*.
 3. **Drive:** the control recipe using the project's real selectors/commands (prefer ARIA role/label, route paths, stable CLI flags).
-4. **Evidence & test-run evidence table (`C19`, **visible test evidence** `C29`):** the acceptance-evidence standard for each `AC-ID`:
+4. **Evidence & test-run evidence table (`C19`, **visible test evidence** `C29 visible-test-evidence`):** the acceptance-evidence standard for each `AC-ID`:
    - It must go through the real user path (no calling internal functions that skip the flow).
    - Check both the **surface response** and the **real side effects** (DB records, generated files, queue messages - rule `C19`).
    - **Print the test-run evidence table (`C29`):** at the end of every verify run, print a summary table so the developer sees clearly: `AC-ID | Scenario run | Input injected | Output & real side effects | Realism (0 mocks, or which parts are mocked) | Result & time`, with paths to screenshots / trace logs.

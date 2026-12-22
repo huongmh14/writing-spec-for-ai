@@ -22,11 +22,11 @@ superpowers/
 ```
 
 **Workflow:**
-1. brainstorming  drawing understanding back
-2. using-git-worktrees  isolated workspace + clean baseline
-3. writing-plans  bite-sized tasks (2-5 min each)
-4. subagent-driven-development  execute plan
-5. verification-before-completion  verify before claim done
+1. brainstorming → drawing understanding back
+2. using-git-worktrees → isolated workspace + clean baseline
+3. writing-plans → bite-sized tasks (2-5 min each)
+4. subagent-driven-development → execute plan
+5. verification-before-completion → verify before claim done
 
 **Key insights:**
 - **Methodology-first:** Không chỉ skill, mà là SDLC methodology
@@ -204,7 +204,7 @@ skill-framework/
 **Cách tiếp cận:** End-to-end framework để build skills
 
 **Features:**
-- **Discover:** Guided interview  structured skill spec
+- **Discover:** Guided interview → structured skill spec
 - **Scaffold:** Generate compliant directory from spec
 - **Distill:** Transform source material into framework chunks
 - **Audit:** Check existing skills against syntax specs
@@ -212,7 +212,7 @@ skill-framework/
 **Key insights:**
 - **Meta-skill:** Skill để build other skills
 - **Standardized syntax:** Skills cần consistent syntax
-- **Guided workflow:** Interview  spec  scaffold  audit
+- **Guided workflow:** Interview → spec → scaffold → audit
 - **Compliance audit:** Check skills against standards
 
 **Điểm tương đồng:**
@@ -332,12 +332,12 @@ skill-framework/
 **Priority 4: Auto-guide orchestration**
 1. Enhance auto-guide để không chỉ đề xuất skill, mà còn orchestrate workflow:
    ```
-   auto-guide  detect situation  propose skill sequence  execute  transition to next skill
+   auto-guide → detect situation → propose skill sequence → execute → transition to next skill
    ```
 2. Add transition logic giữa skills:
-   - explore  writing-spec-simple (khi lần đầu vào project)
-   - writing-spec-simple  writing-plans (khi có specs)
-   - writing-plans  verification-before-completion (khi code xong)
+   - explore → writing-spec-simple (khi lần đầu vào project)
+   - writing-spec-simple → writing-plans (khi có specs)
+   - writing-plans → verification-before-completion (khi code xong)
 3. Add checkpoint giữa transitions (user approval)
 
 **Priority 5: Subagent dispatch**
@@ -425,7 +425,7 @@ skill-framework/
 - [] Add transition logic between skills
 - [] Add checkpoint system
 - [] Enhance dispatching-parallel-agents
-- [] Test full workflow: explore  writing-spec-simple  writing-plans  code  verify
+- [] Test full workflow: explore → writing-spec-simple → writing-plans → code → verify
 - **Create PR for orchestration**
 
 ### Phase 3: Meta-skill (Week 5-6)
@@ -600,4 +600,4 @@ skill-framework/
 
 **Unique value proposition:** Auto-guidance + beginner-first + Vietnamese - giữ và enhance.
 
-**Next step:** Complete Priority 1 (progressive disclosure, templates, laws)  commit  bắt đầu Phase 2.
+**Next step:** Complete Priority 1 (progressive disclosure, templates, laws) → commit → bắt đầu Phase 2.

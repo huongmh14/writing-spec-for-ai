@@ -181,6 +181,29 @@ $templateChecks = @(
     @{ File = "templates/adapters/pull_request_template.md"; Pattern = "Visible Test Execution Ledger"; Label = "PR Visible Test Execution Ledger table (C29)" },
     @{ File = "SKILL.md"; Regex = $true; Pattern = '(?:ch\u1EC9 m\u1EDF \u0111\u00FAng 1 sub-skill|each turn opens \*\*only the one sub-skill of the current step\*\*)'; Label = "Just-in-time single sub-skill read budget (C17)" },
     @{ File = "SKILL.md"; Pattern = "C30"; Label = "Bounded execution rule (C30)" },
+    # Risk before size at every entry point (ROUTE-003), a freeze that covers test data (TEST-002), evidence at handoff (D-11).
+    @{ File = "SKILL.md"; Pattern = "High risk ("; Label = "High risk overrides repo size (ROUTE-003)" },
+    @{ File = "SKILL.md"; Pattern = "hashes of test and data frozen before the fix"; Label = "Entry names the four must-haves (ROUTE-003)" },
+    @{ File = "skills/idea-to-spec/SKILL.md"; Pattern = "**Risk first:**"; Label = "High risk overrides repo size (ROUTE-003)" },
+    @{ File = "SKILL.md"; Pattern = "[stats file](references/kit-evidence.md)"; Label = "Stats file on request (D-14)" },
+    # Nine steps for an important feature, in every project rule file (D-16).
+    @{ File = "templates/AGENTS.md"; Pattern = "1 Specify + 2 Clarify"; Label = "Nine steps for an important feature (D-16)" },
+    @{ File = "skills/writing-spec-simple/templates/AGENTS.simple.md"; Pattern = "1 Specify + 2 Clarify"; Label = "Nine steps for an important feature (D-16)" },
+    @{ File = "skills/auto-guide/references/routing-guidance.md"; Pattern = "**Important without being high risk:**"; Label = "Nine steps for an important feature (D-16)" },
+    # Two-way comparison before and after coding (D-13).
+    @{ File = "skills/plan-tasks/SKILL.md"; Pattern = "## 6. Analyze: compare spec, plan and tasks before coding"; Label = "Analyze step (D-13)" },
+    @{ File = "skills/auto-guide/references/routing-guidance.md"; Pattern = "4. **Converge** before handing over"; Label = "Converge step (D-13)" },
+    @{ File = "templates/AGENTS.md"; Pattern = "AC thi"; Label = "Two-way review of the diff (D-13)" },
+    @{ File = "skills/writing-spec-simple/SKILL.md"; Pattern = "High risk"; Label = "High risk overrides repo size (ROUTE-003)" },
+    @{ File = "skills/auto-guide/references/routing-guidance.md"; Pattern = "**High risk, at any repo size:**"; Label = "High-risk definition (ROUTE-003)" },
+    @{ File = "skills/auto-guide/references/routing-guidance.md"; Pattern = "fixtures, mocks"; Label = "Freeze covers test data (TEST-002)" },
+    @{ File = "templates/AGENTS.md"; Pattern = "fixture, mock"; Label = "Freeze covers test data (TEST-002)" },
+    @{ File = "skills/writing-spec-simple/templates/AGENTS.simple.md"; Pattern = "fixture, mock"; Label = "Freeze covers test data (TEST-002)" },
+    @{ File = "SKILL.md"; Pattern = "docs/measure.md"; Label = "Evidence entry at handoff (D-11)" },
+    @{ File = "templates/AGENTS.md"; Pattern = "docs/measure.md"; Label = "Evidence entry at handoff (D-11)" },
+    @{ File = "skills/writing-spec-simple/templates/AGENTS.simple.md"; Pattern = "docs/measure.md"; Label = "Evidence entry at handoff (D-11)" },
+    @{ File = "skills/fast-track/SKILL.md"; Pattern = "docs/measure.md"; Label = "Evidence entry at handoff (D-11)" },
+    @{ File = "skills/auto-guide/references/routing-guidance.md"; Pattern = "docs/measure.md"; Label = "Evidence entry at handoff (D-11)" },
     @{ File = "SKILL.md"; Pattern = "C31"; Label = "Provenance and knowledge limits rule (C31)" },
     @{ File = "references/base-kit.md"; Pattern = "| C30 |"; Label = "Core bounded execution contract (C30)" },
     @{ File = "references/base-kit.md"; Pattern = "| C31 |"; Label = "Core provenance contract (C31)" },
@@ -262,7 +285,7 @@ if (-not (Test-Path $exploreSkill)) { $exploreSkill = Join-Path $root "skills/ex
 if (-not (Test-Path $exploreSkill)) { $exploreSkill = Join-Path (Split-Path $root -Parent) "explore-options/SKILL.md" }
 if (Test-Path $exploreSkill) {
     $exploreRaw = Get-Content $exploreSkill -Raw -Encoding UTF8
-    foreach ($pat in @('(?i)(người dùng chọn|user chooses)', '(?i)(giữ nguyên|keep as-is)', '(?i)(1 vòng|one (challenge )?round)')) {
+    foreach ($pat in @('(?i)(ng\u01B0\u1EDDi d\u00F9ng ch\u1ECDn|user chooses)', '(?i)(gi\u1EEF nguy\u00EAn|keep as-is)', '(?i)(1 v\u00F2ng|one (challenge )?round)')) {
         if ($exploreRaw -notmatch $pat) { $failures += "[LENS] skills/explore-options/SKILL.md missing /$pat/" }
     }
 }
@@ -270,6 +293,15 @@ Get-ChildItem $root -Recurse -File -Include *.md, *.json, *.ps1, *.sh | Where-Ob
     $rel = $_.FullName.Substring($root.Length + 1).Replace('\', '/')
     $raw = Get-Content $_.FullName -Raw -Encoding UTF8
     if ($raw -match '\b[A-Z]:\\[A-Za-z]') { $failures += "[PRIVACY] Machine-specific path in ${rel}: $($Matches[0])" }
+    # Windows PowerShell 5.1 reads a BOM-less .ps1 as ANSI, so non-ASCII literals silently stop matching (EVAL-001, ENC-002).
+    if ($_.Extension -eq '.ps1' -and $raw -match '[^\x00-\x7F]' -and [IO.File]::ReadAllBytes($_.FullName)[0] -ne 0xEF) { $failures += "[ENCODING] $rel has non-ASCII text without a UTF-8 BOM; use [char]0xNNNN or regex escapes" }
+    # One source-of-truth order (C01) everywhere: it drifted twice (CHANGELOG 2026-10-27, review 2026-12-02).
+    if ($_.Extension -eq '.md' -and $rel -notmatch '^(CHANGELOG\.md|docs/)') {
+        foreach ($l in ($raw -split "`n" | Where-Object { $_ -match 'decisions\.md`? > ' })) {
+            if ($l -notmatch 'decisions\.md`? > `?(docs/)?specs/?`? > `CONSTRAINTS\.md` \([^)]*\) > `AGENTS\.md` > existing code') { $failures += "[C01] $rel states another source-of-truth order: $($l.Trim().Substring(0, [Math]::Min(90, $l.Trim().Length)))" }
+        }
+        if ($raw -match '(?m)^\| \d+b? \| `docs/conflicts-and-bugs\.md`') { $failures += "[C01] $rel ranks the bug ledger as a source of truth; point to it from the task-start rule instead" }
+    }
     if ($rel -notin @("references/base-kit.md", "references/glossary.md", "CHANGELOG.md", "scripts/validate.ps1") -and $raw -match '\bC32\b|context-guard|Auto-Caveman') {
         $failures += "[RETIRED] $rel still references retired C32 / context-guard"
     }
@@ -303,9 +335,56 @@ foreach ($f in $allMd) {
     }
 }
 
+# 7. Law registry (references/base-kit.md section 3): every backticked `Cnn` exists and is not dropped, and its
+#    first mention in each file is `Cnn slug` (Ruff-style: the code is the stable id, the slug says what it means).
+$laws = @{}
+$bkPath = Join-Path $root 'references/base-kit.md'
+if (Test-Path $bkPath) {
+    foreach ($m in [regex]::Matches((Get-Content $bkPath -Raw -Encoding UTF8), '(?m)^\| (C\d\d) \| `([a-z0-9-]+)` \|')) { $laws[$m.Groups[1].Value] = $m.Groups[2].Value }
+    if ($laws.Count -ne 31) { $failures += "[LAWS] base-kit.md section 3 lists $($laws.Count) law slugs (expected 31: C01-C31)" }
+}
+foreach ($f in $allMd) {
+    $rel = $f.FullName.Substring($root.Length + 1).Replace('\','/')
+    if ($rel -match '^(docs|templates)/' -or $rel -in 'CHANGELOG.md', 'references/base-kit.md' -or $rel -like '.validation-test-*') { continue }
+    $seenLaw = @{}
+    $lawText = Get-Content $f.FullName -Raw -Encoding UTF8
+    # Ranges and lists inside one code span (`C01-C31`, `C30/C32`) are checked for unknown or dropped codes too.
+    foreach ($span in [regex]::Matches($lawText, '`[^`\r\n]*`')) {
+        if ($span.Value -match '^`C\d\d(?: [a-z0-9-]+)?`$') { continue }
+        foreach ($cm in [regex]::Matches($span.Value, '\bC\d\d\b')) { if (-not $laws.ContainsKey($cm.Value)) { $failures += "[LAWS] $rel uses unknown or dropped law $($cm.Value) in $($span.Value)" } }
+    }
+    foreach ($m in [regex]::Matches($lawText, '`(C\d\d)(?: ([a-z0-9-]+))?`')) {
+        $c = $m.Groups[1].Value
+        if (-not $laws.ContainsKey($c)) { $failures += "[LAWS] $rel uses unknown or dropped law $c"; continue }
+        $slugGiven = $m.Groups[2].Value
+        if ($slugGiven -and $slugGiven -ne $laws[$c]) { $failures += "[LAWS] $rel writes $c $slugGiven; the registry slug is $($laws[$c])" }
+        elseif (-not $seenLaw[$c] -and -not $slugGiven) { $failures += "[LAWS] first mention of $c in $rel must read ``$c $($laws[$c])``" }
+        $seenLaw[$c] = 1
+    }
+}
+
+# 8. Token ratchet for the main path an agent loads to write docs for a new project (chars / 3.0, as above).
+#    Lower $mainBudget when the path shrinks; never raise it to make a change pass (no silent lowering of standards).
+$mainBudget = 33400  # re-based 2026-12-02: now counts templates/docs/decisions.md + glossary.md (+905 tokens; was 33000 without them), offset by -246 in cuts; target 20k, see docs/decisions.md D-07
+$mainPath = 'SKILL.md', 'references/anti-rationalization.md', 'references/lenses.md', 'skills/survey-project/SKILL.md',
+    'skills/propose-doc-design/SKILL.md', 'templates/doc-design-proposal.md', 'templates/AGENTS.md', 'templates/CONSTRAINTS.md',
+    'templates/docs/progress.md', 'skills/write-spec/SKILL.md', 'templates/docs/specs/_template.md', 'templates/docs/specs/README.md',
+    'templates/docs/decisions.md', 'templates/docs/glossary.md',
+    'skills/review-docs/SKILL.md', 'references/review-checklist.md', 'skills/test-docs/SKILL.md'
+$mainChars = 0
+foreach ($p in $mainPath) {
+    $full = Join-Path $root $p
+    if (-not (Test-Path $full)) { $full = Join-Path $root ($p -replace '/SKILL\.md$', '/sub-skill.md') }
+    # Count LF-normalised text so a CRLF checkout (core.autocrlf) measures the same as LF.
+    if (Test-Path $full) { $mainChars += ((Get-Content $full -Raw -Encoding UTF8) -replace "`r`n", "`n").Length } else { $failures += "[BUDGET] main-path file missing: $p" }
+}
+$mainTokens = [math]::Round($mainChars / 3.0)
+if ($mainBudget -gt 0 -and $mainTokens -gt $mainBudget) { $failures += "[BUDGET] main path is ~$mainTokens tokens (max $mainBudget). Cut or move detail behind a conditional pointer." }
+
+Write-Host ("Main path (new project docs, {0} files): {1} chars (~{2} tokens, max {3})." -f $mainPath.Count, $mainChars, $mainTokens, $mainBudget) -ForegroundColor Gray
 Write-Host ("Checked {0} Markdown files, {1} Skills, {2} Subagents, {3} JSON manifests." -f $allMd.Count, $skillFiles.Count, $agentFiles.Count, $jsonFiles.Count) -ForegroundColor Gray
 Write-Host ("Description metadata ({0} skills): {1} chars (~{2} tokens). Lean install preloads only SKILL.md; the rest only with -Standalone" -f $skillFiles.Count, $totalSkillDescChars, [math]::Round($totalSkillDescChars / 3.0)) -ForegroundColor Gray
-Write-Host "Behavioral eval prompts checked structurally only; no model run or behavior score." -ForegroundColor Gray
+Write-Host "Behavioral eval prompts checked structurally only here; behavior score and regression gate: scripts/eval-gate.ps1 -Run (model calls)." -ForegroundColor Gray
 
 if ($failures.Count -gt 0) {
     Write-Host "`nVALIDATION FAILED ($($failures.Count) issues):" -ForegroundColor Red

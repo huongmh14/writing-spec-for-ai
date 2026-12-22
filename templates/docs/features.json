@@ -1,0 +1,14 @@
+{
+  "$comment": "Nguồn sự thật duy nhất cho trạng thái của AC (định nghĩa AC vẫn nằm trong docs/specs/). Dùng khi có tín hiệu tự động hoá: CI đọc trạng thái, chạy headless, hoặc vòng lặp agent nhiều phiên. Agent chỉ được sửa status, evidence, updated; thêm/xoá/đổi id, spec, verify_cmd là việc của người (qua spec/change-spec). status: todo (chưa làm) | failing (đã chạy, đỏ) | unverified (= [~], chưa kiểm chứng đủ, chặn Done) | passing (= [x], bắt buộc có evidence: lệnh + kết quả thật hoặc link log). Kiểm: audit-project.ps1 -Strict.",
+  "features": [
+    {
+      "id": "XXX-AC01",
+      "spec": "docs/specs/SPEC-01-<tên>.md",
+      "title": "<nhánh chính, một câu>",
+      "verify_cmd": "<lệnh trả exit 0 khi AC đạt, vd. npm test -- -t \"XXX-AC01\">",
+      "status": "todo",
+      "evidence": "",
+      "updated": ""
+    }
+  ]
+}

@@ -7,7 +7,7 @@ description: Use at Step 5c (after a SPEC-XXX exists) when the spec needs > 2 PR
 
 Role split principle: **spec says what, design says how to assemble**. If the content answers "which requirement?" it belongs to spec; if it answers "which architecture/interface to choose, where to place seams and why?" it belongs to design.
 
-> Root idea (internal reference skills, not evidence): `codebase-design`, `pstack/architect`, `source-driven-development` (**cite official sources**, `C25`), `ponytail` (**mark simplification ceilings**, `C27`), `archify`. Borrowed concepts: Deep Module, Design It Twice (John Ousterhout, *A Philosophy of Software Design*); Seam (Michael Feathers, *Working Effectively with Legacy Code*); STRIDE (Microsoft, Kohnfelder & Garg 1999); Expand–Migrate–Contract (Parallel Change — Danilo Sato, martinfowler.com/bliki/ParallelChange.html). Short meanings: [glossary](../../references/glossary.md).
+> Root idea (internal reference skills, not evidence): `codebase-design`, `pstack/architect`, `source-driven-development` (**cite official sources**, `C25 cite-sources`), `ponytail` (**mark simplification ceilings**, `C27 mark-ceilings`), `archify`. Borrowed concepts: Deep Module, Design It Twice (John Ousterhout, *A Philosophy of Software Design*); Seam (Michael Feathers, *Working Effectively with Legacy Code*); STRIDE (Microsoft, Kohnfelder & Garg 1999); Expand–Migrate–Contract (Parallel Change — Danilo Sato, martinfowler.com/bliki/ParallelChange.html). Short meanings: [glossary](../../references/glossary.md).
 
 When to write (signals must be real before opening the file):
 - The spec's estimated plan > 2 PRs;
@@ -16,7 +16,7 @@ When to write (signals must be real before opening the file):
 
 ## Steps
 
-1. **One sub-step per turn, cross-review & stop for review (**per-batch execution authority**, `C30` & `C26` — Checkpoint 5c):** this turn only does step 5c — create `docs/specs/<nn>-<area>-design.md` from `templates/docs/specs/_design-template.md` (Attributes table links back to the spec), no new spec or other steps; run 1 independent challenge pass (second-model CLI read-only or `spec-challenger` receiving only `ARTIFACT + CONTRACT`), self-fix real errors before presenting summary + technical explanation to the user and **MUST STOP** for review before Step 6 (`review-docs`).
+1. **One sub-step per turn, cross-review & stop for review (**per-batch execution authority**, `C30 batch-authority` & `C26 independent-review` — Checkpoint 5c):** this turn only does step 5c — create `docs/specs/<nn>-<area>-design.md` from `templates/docs/specs/_design-template.md` (Attributes table links back to the spec), no new spec or other steps; run 1 independent challenge pass (second-model CLI read-only or `spec-challenger` receiving only `ARTIFACT + CONTRACT`), self-fix real errors before presenting summary + technical explanation to the user and **MUST STOP** for review before Step 6 (`review-docs`).
 2. **Context and constraints**: list only constraints *affecting option choice* (from `decisions.md` D-xx, `CONSTRAINTS.md`, AGENTS.md, infrastructure). Don't re-describe the spec.
 3. **Deep Module & Seam design (`Deep Modules & Seams`):**
    - Flow diagrams (Mermaid) for main + error flows (if the user needs an interactive HTML version to review complex designs, additionally use the `archify` skill).

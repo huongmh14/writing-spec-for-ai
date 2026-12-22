@@ -18,8 +18,8 @@ Missing: root cause investigation
 Skill: systematic-debugging
 
 Reasons:
-- Signal: test failure  bug
-- Root cause unknown  don't fix yet
+- Signal: test failure → bug
+- Root cause unknown → don't fix yet
 - VIOLATES rule: never fix before understanding the cause
 
 Expected result:
@@ -55,7 +55,7 @@ Skill: writing-plans
 
 Reasons:
 - Signal: implementing a new feature
-- Task size: large  needs splitting
+- Task size: large → needs splitting
 - Needs a clear plan per task
 
 Expected result:
@@ -70,7 +70,7 @@ I will:
 3. Write the plan at docs/superpowers/plans/
 4. Review the plan with you
 
-Do you agree? Or do you want to code directly because the task is simple?
+For a small behavior change, start with one input and the result you expect to see.
 ```
 
 ---
@@ -87,17 +87,17 @@ Missing: AGENTS.md (AI docs)
 Project size: 30 files
 
 === My Proposal ===
-Skill: explore  writing-spec-simple
+Skill: explore → writing-spec-simple
 
 Reasons:
-- Signal: first time  need to understand codebase
-- No AGENTS.md  should standardize docs
-- Project < 50 files  simple version is enough
+- Signal: first time → need to understand codebase
+- No AGENTS.md → should standardize docs
+- Project < 50 files → simple version is enough
 
 Expected result:
 - explore: understand architecture, structure
 - writing-spec-simple: AGENTS.md with tech stack, commands
-- AI has context  works more effectively
+- AI has context → works more effectively
 
 === Next Steps ===
 I will:

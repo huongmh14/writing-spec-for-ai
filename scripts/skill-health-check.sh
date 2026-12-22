@@ -4,6 +4,8 @@
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1
 skills_root="$script_dir/../skills"
+# Source layout uses SKILL.md; lean-installed copies use sub-skill.md.
+skill_file() { [ -f "$skills_root/$1/SKILL.md" ] && echo "$skills_root/$1/SKILL.md" || echo "$skills_root/$1/sub-skill.md"; }
 
 echo "=== Skill Health Check ==="
 echo ""
@@ -12,7 +14,7 @@ echo ""
 echo "1. Checking license field in skills..."
 missing_license=0
 for skill in auto-guide writing-spec-simple; do
-  if ! grep -q "license:" "$skills_root/$skill/SKILL.md" 2>/dev/null; then
+  if ! grep -q "license:" "$(skill_file "$skill")" 2>/dev/null; then
     echo "  [fail] $skill: missing license field"
     missing_license=$((missing_license + 1))
   else
@@ -25,7 +27,7 @@ echo ""
 echo "2. Checking 'When NOT to use' sections..."
 missing_when_not=0
 for skill in auto-guide writing-spec-simple; do
-  if ! grep -qi "when not to use\|không dùng khi\|when to avoid" "$skills_root/$skill/SKILL.md" 2>/dev/null; then
+  if ! grep -qi "when not to use\|không dùng khi\|when to avoid" "$(skill_file "$skill")" 2>/dev/null; then
     echo "  [fail] $skill: missing 'When NOT to use' section"
     missing_when_not=$((missing_when_not + 1))
   else

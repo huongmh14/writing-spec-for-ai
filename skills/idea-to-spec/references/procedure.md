@@ -1,6 +1,6 @@
 # Idea analysis procedure
 
-## Procedure (Look  Check)
+## Procedure (Look → Check)
 
 ### Step 1: LOOK - Gather Information
 
@@ -107,8 +107,8 @@
 **File:** `docs/specs/SPEC-001-[feature-name].md`
 
 **Pick template by project size:**
-- < 50 files  `writing-spec-simple/templates/SPEC.simple.md`
-- >= 50 files  `writing-spec-for-ai/templates/docs/specs/_template.md`
+- < 50 files → `writing-spec-simple/templates/SPEC.simple.md`
+- >= 50 files → `writing-spec-for-ai/templates/docs/specs/_template.md`
 
 **Spec must include:**
 - Requirements (REQ) with feasibility notes
@@ -145,8 +145,8 @@
 3. Update the procedure if needed
 
 **Examples:**
-- User says "this idea isn't feasible because X"  add to feasibility framework
-- User says "scale prediction was wrong because Y"  update scale prediction method
+- User says "this idea isn't feasible because X" → add to feasibility framework
+- User says "scale prediction was wrong because Y" → update scale prediction method
 
 ---
 

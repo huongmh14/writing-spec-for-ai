@@ -29,10 +29,13 @@ do_not_use:
 - A clear spec already exists → use `writing-spec-simple` or `writing-spec-for-ai`
 - Only fixing a bug → use `systematic-debugging`
 - Small task needing no analysis → code directly
+- Project already has a complete AGENTS.md → idea-to-spec not needed
 
 ---
 
 ## Required procedure
+
+**Risk first:** if the idea touches money, points, stock, permissions, personal data or two people changing one record, tell the user it is high risk, then follow [routing guidance](../auto-guide/references/routing-guidance.md#implementing-a-change-in-behavior) and the full `writing-spec-for-ai` process at any repo size.
 
 Before analysis, MUST read [the procedure](references/procedure.md). It covers information gathering, feasibility, scale, maintainability, spec drafting and feedback.
 
@@ -53,20 +56,20 @@ Before claiming "spec complete", must check:
 
 ## Guard (Safety Rails)
 
-### [x] Allowed to Do Autonomously
+### Allowed to Do Autonomously
 - Analyze the idea
 - Write the spec
 - Assess feasibility, scale, maintainability
 - Review code after implementation
 - Ask clarifying questions
 
-### (warning) Ask First
+### Ask First
 - Large scope changes
 - Adding new dependencies
 - Major architecture changes
 - Committing code before spec approval
 
-### (blocked) Never
+### Never
 - Fabricate feasibility analysis
 - Promise unrealistic scale
 - Ignore risks
@@ -88,11 +91,3 @@ Before claiming "spec complete", must check:
 - `scripts/analyze-idea.sh` - Automated idea analysis script
 
 ---
-
-
-## When NOT to Use
-
-- A clear spec already exists → use writing-spec-simple or writing-spec-for-ai
-- Only fixing a bug → use systematic-debugging
-- Small task needing no analysis → code directly
-- Project already has a complete AGENTS.md → idea-to-spec not needed

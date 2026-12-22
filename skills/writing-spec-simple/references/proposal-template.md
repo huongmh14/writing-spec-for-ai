@@ -5,7 +5,7 @@
 ```text
 === Your Situation ===
 Detected: Project has no AGENTS.md / standard AI docs
-Size: <N> files (< 50 files  fits the lightweight version)
+Size: <N> files (< 50 files → fits the lightweight version)
 
 === My Proposal ===
 Skill: writing-spec-simple

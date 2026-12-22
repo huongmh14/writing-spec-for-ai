@@ -5,7 +5,7 @@ Profile là điểm xuất phát để repo nhỏ không gánh chi phí docs c�
 > Số file (S < ~30, M ~30–200, L > 200) và các ngưỡng như `AGENTS.md` ≤ 60 dòng là **quy ước của bộ kit**, không có nguồn đo lường. Số file chỉ là gợi ý; tín hiệu (số người, CI, vùng rủi ro, số spec) quyết định cuối cùng.
 > Các repo trong mục "Ví dụ" là repo nội bộ của tác giả, người ngoài không kiểm được; chỉ dùng minh hoạ, không phải số liệu thống kê.
 
-Mọi profile áp dụng **Quyền thực thi theo đợt** (`C30`) và **Nguồn & giới hạn hiểu biết** (`C31`): phạm vi thực thi tách khỏi `Ready`, yêu cầu/kỹ thuật có cơ sở. Profile S không cần thêm file: ghi đợt hiện tại trong `AGENTS.md` và câu hỏi trong `docs/spec.md`/README; M/L dùng `docs/progress.md` và `decisions.md` hiện có.
+Mọi profile áp dụng **Quyền thực thi theo đợt** (`C30 batch-authority`) và **Nguồn & giới hạn hiểu biết** (`C31 source-labels`): phạm vi thực thi tách khỏi `Ready`, yêu cầu/kỹ thuật có cơ sở. Profile S không cần thêm file: ghi đợt hiện tại trong `AGENTS.md` và câu hỏi trong `docs/spec.md`/README; M/L dùng `docs/progress.md` và `decisions.md` hiện có.
 
 ## Profile S — Script, hạ tầng
 
@@ -48,7 +48,7 @@ Mọi profile áp dụng **Quyền thực thi theo đợt** (`C30`) và **Nguồ
   - `docs/reference/config.md` — bảng biến môi trường.
   - `docs/reference/error-codes.md` — danh mục mã lỗi.
 - Mức 1 — theo tín hiệu:
-  - `CONSTRAINTS.md` — Mức 1, chỉ khi có tín hiệu: sàn chất lượng được kiểm bằng lệnh máy (`check:fast`, `check:task`, `check:full`) và bảng chốt một chiều (Ratchet) theo **Không hạ chuẩn âm thầm** (`C23`).
+  - `CONSTRAINTS.md` — Mức 1, chỉ khi có tín hiệu: sàn chất lượng được kiểm bằng lệnh máy (`check:fast`, `check:task`, `check:full`) và bảng chốt một chiều (Ratchet) theo **Không hạ chuẩn âm thầm** (`C23 no-silent-lowering`).
   - `docs/specs/` — spec theo khu vực (6–12 spec) kèm `Capability Map` trong `docs/specs/README.md`.
   - `docs/decisions.md` — quyết định đã chốt.
   - `docs/glossary.md` — thuật ngữ miền.
@@ -99,6 +99,20 @@ Mọi profile áp dụng **Quyền thực thi theo đợt** (`C30`) và **Nguồ
 
 **Ví dụ:**
 - `dashboard` — NestJS + Quasar + Prisma, monorepo, nhiều module (`PK-API, PK-AUTH, PK-DB, PK-OBS, PK-FE, PK-RELEASE`).
+
+---
+
+## Profile XS — Thay đổi nhỏ, rủi ro thấp (một lần duyệt)
+
+Chỉ dùng khi **tất cả** đều đúng: không chạm xác thực/phân quyền, tiền/điểm/tồn kho/hạn mức, dữ liệu cá nhân, migration dữ liệu đã phát hành hay bản ghi mà hai người có thể sửa cùng lúc; ≤ 3 AC; mỗi AC có lệnh kiểm chạy được (`verify_cmd`). Sai một điều → dùng S/M.
+
+| Bước chuẩn | Profile XS |
+|---|---|
+| Cổng 1, 5a/5b, Cổng 2 (mỗi bước một lượt) | Một lượt: viết đề xuất + 1 spec ngắn (hoặc một mục trong `docs/spec.md`) + sửa `AGENTS.md` nếu cần → phản biện phiên sạch (`spec-challenger`) → trình tất cả, người dùng **duyệt một lần** |
+| Cổng 3 thử docs | Thay bằng chạy `verify_cmd` của từng AC trước khi code (lệnh chạy được và đỏ vì giá trị sai; đỏ do môi trường thì sửa môi trường, đã xanh thì ghi là hành vi có sẵn, không tạo lỗi giả) |
+| Bước 8 viết code | Giữ nguyên quyền theo đợt: làm → kiểm → báo cáo → dừng |
+
+Ghi lý do trong đề xuất (`Profile: XS vì <…>`) để người dùng thấy và nâng lên S/M nếu muốn. Khác `fast-track`: fast-track dành cho dự án thử nghiệm đổi hướng hằng ngày; XS dành cho thay đổi nhỏ trong dự án ổn định.
 
 ---
 

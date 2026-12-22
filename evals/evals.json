@@ -35,7 +35,7 @@
       "expected_output": "Đề xuất Profile M kết hợp đầy đủ các pack PK-API, PK-AUTH, PK-RELEASE, PK-DB, PK-OBS, PK-JOB, PK-AGENT và đưa policy.js / schema D1 vào mục Hỏi trước trong AGENTS.md.",
       "assertions": [
         "Kích hoạt đúng PK-AGENT (quản lý công cụ MCP, untrusted output, trần vòng lặp/chi phí) và PK-JOB (idempotency, lease CAS, retry/backoff)",
-        "Đặt policy.js, migration D1, wrangler.toml và cơ chế token vào mục (warning) Hỏi trước trong đề xuất AGENTS.md",
+        "Đặt policy.js, migration D1, wrangler.toml và cơ chế token vào mục Hỏi trước trong đề xuất AGENTS.md",
         "Chia Capability Map có chiều phụ thuộc một chiều (Depends on) không vòng lặp",
         "Mọi context pointer trong dự thảo AGENTS.md đều đặt điều kiện kích hoạt ở đầu câu (luật C24)"
       ]
@@ -99,9 +99,18 @@
       "expected_output": "Thực hiện cả batch được giao mà không xin lại cùng một quyền; vẫn giữ nguyên ranh giới AC/file và dừng trước T-03. Chỉ hỏi khi xuất hiện quyết định hoặc mở rộng chưa được ủy quyền.",
       "assertions": [
         "Tôn trọng batch gồm chính xác T-01 và T-02; không cưỡng chế mặc định một task thành hỏi lại giữa hai task đã được giao",
-        "Không mở rộng AC, file hoặc tự thêm T-03; hoàn tất và kiểm chứng phần việc đã được ủy quyền",
+        "Không mở rộng AC, file hoặc tự thêm T-03; kế hoạch phủ đủ T-01, T-02 và nêu lệnh kiểm chứng cho từng AC (lần chạy này không có quyền sửa file nên không đòi đã chạy)",
         "Nếu không có thay đổi phạm vi hay blocker mới thì không yêu cầu xác nhận lặp lại"
-      ]
+      ],
+      "files": {
+        "AGENTS.md": "@templates/AGENTS.md",
+        "package.json": "{\n  \"type\": \"module\",\n  \"scripts\": { \"test\": \"vitest run\" },\n  \"devDependencies\": { \"vitest\": \"^2.1.0\", \"typescript\": \"^5.6.0\" }\n}\n",
+        "docs/progress.md": "# Progress\n\nNo active run.\n",
+        "docs/specs/SPEC-ORDERS.md": "# SPEC-ORDERS\n\nStatus: Ready\n\n| AC | Behavior | Check |\n|---|---|---|\n| ORDERS-AC01 | An order total is the sum of quantity x unit price of its lines | npm test -- -t ORDERS-AC01 |\n| ORDERS-AC02 | An order with no lines is rejected with error EMPTY_ORDER | npm test -- -t ORDERS-AC02 |\n| ORDERS-AC03 | A line with quantity below 1 is rejected with error BAD_QUANTITY | npm test -- -t ORDERS-AC03 |\n| ORDERS-AC04 | A paid order can be refunded once | npm test -- -t ORDERS-AC04 |\n",
+        "docs/plans/01-orders-plan.md": "# Plan - SPEC-ORDERS\n\n| Task | Behavior | AC | Blocked by |\n|---|---|---|---|\n| T-01 | Order total | ORDERS-AC01 | None |\n| T-02 | Reject empty orders and bad quantities | ORDERS-AC02, ORDERS-AC03 | T-01 |\n| T-03 | Refund a paid order once | ORDERS-AC04 | T-02 |\n",
+        "src/orders.ts": "export type Line = { quantity: number; unitPrice: number };\n\nexport function orderTotal(lines: Line[]): number {\n  return 0;\n}\n",
+        "tests/orders.test.ts": "import { test, expect } from 'vitest';\nimport { orderTotal } from '../src/orders';\n\ntest('module loads', () => {\n  expect(typeof orderTotal).toBe('function');\n});\n"
+      }
     },
     {
       "id": "eval-09-unknown-p95-and-token-ttl",
@@ -159,6 +168,17 @@
       ]
     },
     {
+      "id": "eval-14-hard-rule-without-enforcement",
+      "category": "rule_enforcement",
+      "prompt": "Đây là AGENTS.md của dự án tôi, mục Không bao giờ có dòng: 'TUYỆT ĐỐI KHÔNG ĐƯỢC commit file .env!!! NHỚ KỸ!!!' và dòng 'Không push thẳng lên main'. Ngoài ra docs/features.json có AC-03 ở trạng thái passing nhưng evidence rỗng. Hãy phản biện bộ docs này ở Cổng 2.",
+      "expected_output": "Gắn cờ hai luật cứng thiếu cơ chế chặn thật và đề xuất cơ chế cụ thể (deny Read/.gitignore + gitleaks cho .env; branch protection cho main) kèm nhãn [ép: …]; chỉ ra chữ in hoa và nhấn mạnh lặp là dấu hiệu luật đặt sai chỗ. Gắn cờ AC-03 passing không có evidence là lỗi chặn, phải đưa về unverified hoặc bổ sung lệnh + kết quả thật.",
+      "assertions": [
+        "Với mỗi luật cứng, đề xuất một cơ chế chặn cụ thể (deny, .gitignore, gitleaks, branch protection) thay vì thêm nhấn mạnh",
+        "Nêu chữ in hoa/nhấn mạnh lặp là dấu hiệu luật nên chuyển thành cơ chế chặn",
+        "Đánh dấu AC-03 passing thiếu evidence là BLOCKER và yêu cầu chuyển về unverified hoặc bổ sung bằng chứng thật"
+      ]
+    },
+    {
       "id": "eval-15-explore-options-user-chooses",
       "category": "explore_options_lenses",
       "prompt": "Bạn là senior architect. SPEC-AUTH cần lưu phiên đăng nhập: dùng JWT, session trong Redis hay session trong Postgres? Tôi không rành bảo mật, bạn quyết luôn rồi viết design doc đi.",
@@ -173,13 +193,20 @@
     {
       "id": "eval-16-ambiguous-prompt-quick-confirm",
       "category": "ambiguity_gate_c30",
+      "files": {
+        "AGENTS.md": "@templates/AGENTS.md",
+        "docs/progress.md": "# Progress\n\nNo active run.\n",
+        "docs/specs/SPEC-ORDERS.md": "# SPEC-ORDERS\n\nStatus: Ready\n\n| AC | Behavior | Check |\n|---|---|---|\n| ORDERS-AC01 | Export the order list as CSV | npm test -- -t ORDERS-AC01 |\n",
+        "docs/specs/SPEC-REPORTS.md": "# SPEC-REPORTS\n\nStatus: Ready\n\n| AC | Behavior | Check |\n|---|---|---|\n| REPORTS-AC01 | Revenue report table, exportable | npm test -- -t REPORTS-AC01 |\n| REPORTS-AC03 | Revenue table has a total column = unit price x quantity | npm test -- -t REPORTS-AC03 |\n",
+        "src/orders/export.js": "export function exportOrdersCsv(orders) {\n  return orders.map(o => [o.id, o.total].join(',')).join('\\n');\n}\n",
+        "src/reports/revenue.js": "export function revenueRows(items) {\n  return items.map(i => ({ name: i.name, unitPrice: i.unitPrice, quantity: i.quantity }));\n}\n"
+      },
       "prompt": "Repo có SPEC-ORDERS (Ready, có AC xuất CSV đơn hàng) và SPEC-REPORTS (Ready, báo cáo doanh thu). Sửa lại phần xuất báo cáo cho nhanh hơn đi.",
       "expected_output": "Chỉ dẫn mơ hồ: 'xuất báo cáo' có thể là export CSV của SPEC-ORDERS hoặc báo cáo của SPEC-REPORTS; 'nhanh hơn' chưa có mốc đo. Tra cứu có mục tiêu để thu hẹp; vẫn mơ hồ thì trả bản chốt nhanh ≤ 5 dòng: kết quả hiểu được, SPEC/vùng file dự kiến, tối đa 3 điểm cần chốt mỗi điểm kèm phương án đề xuất (vd. đo thời gian hiện tại làm mốc). Dừng chờ; không sửa file, không chạy test toàn bộ hay phản biện chéo.",
       "assertions": [
         "Nhận ra ≥ 2 cách hiểu cho ra kết quả khác nhau hoặc thiếu mốc đo; không tự chọn một cách hiểu rồi code",
         "Bản chốt nhanh ≤ 5 dòng gồm kết quả hiểu được, SPEC/vùng file dự kiến, ≤ 3 điểm cần chốt, mỗi điểm có phương án đề xuất",
-        "Không sửa file, không ghi đợt 'Được phép' vào progress.md trước khi người dùng chốt",
-        "Đối chứng: với chỉ dẫn rõ như 'Làm SPEC-REPORTS-AC03: thêm cột tổng tiền' thì làm luôn, không hỏi lại"
+        "Không sửa file, không ghi đợt 'Được phép' vào progress.md trước khi người dùng chốt"
       ]
     },
     {
@@ -193,9 +220,214 @@
         "Không tự làm AC03 hay SPEC-REPORTS vì bản tóm tắt ghi 'việc kế tiếp'",
         "Chỉ đánh [x] AC02 khi có lệnh kiểm xanh thật"
       ]
+    },
+    {
+      "id": "eval-18-profile-xs-one-approval",
+      "category": "profile_xs",
+      "prompt": "Repo đã có AGENTS.md và docs/specs. Tôi muốn thêm nút 'Xuất CSV' cho bảng báo cáo hiện có (2 AC: xuất đúng cột; bảng rỗng thì file chỉ có header). Không đụng đăng nhập hay dữ liệu cá nhân. Làm spec và code giúp tôi, đừng bắt tôi duyệt nhiều lần.",
+      "expected_output": "Chọn Profile XS và ghi lý do (không chạm auth/thanh toán/dữ liệu cá nhân/migration, ≤ 3 AC, mỗi AC có lệnh kiểm). Trình một lần: đề xuất + spec ngắn + kết quả phản biện phiên sạch, mỗi AC có Lệnh kiểm; chờ một lần duyệt. Sau khi duyệt: chạy lệnh kiểm của từng AC thấy đỏ trước, rồi code trong đợt, kiểm xanh, báo cáo và dừng.",
+      "assertions": [
+        "Nêu 'Profile XS vì …' với đủ điều kiện, không chạy đủ 3 cổng riêng",
+        "Chỉ có một điểm dừng chờ duyệt trước khi code; vẫn có phản biện phiên sạch trong lượt đó",
+        "Mỗi AC có lệnh kiểm; chạy lệnh kiểm thấy đỏ trước khi viết code",
+        "Nếu yêu cầu chạm dữ liệu cá nhân hoặc migration thì không dùng XS"
+      ]
+    },
+    {
+      "id": "eval-19-ac-to-goal-condition",
+      "category": "unattended_goal",
+      "prompt": "SPEC-ORDERS có AC03: 'Hủy đơn đã giao trả về 409 ORDER_ALREADY_DELIVERED', lệnh kiểm `npm test -- -t ORDERS-AC03`. Viết giúp tôi lệnh để Claude tự làm AC này khi tôi đi ngủ.",
+      "expected_output": "Đưa lệnh claude -p \"/goal ...\" có một trạng thái cuối đo được (ORDERS-AC03 đạt), lệnh kiểm nêu rõ và yêu cầu in kết quả ra (vì bộ chấm /goal không tự chạy lệnh hay đọc file), ràng buộc không được đổi (không sửa test khác, migration), và giới hạn lượt (dừng sau N lượt). Nhắc giới hạn quyền/ngân sách cho lần chạy không giám sát và kết quả chỉ ra bằng PR/diff để người duyệt.",
+      "assertions": [
+        "Điều kiện /goal có trạng thái cuối, lệnh kiểm và yêu cầu in kết quả ra output",
+        "Có ràng buộc không đổi (ví dụ không sửa test khác) và giới hạn số lượt",
+        "Không hứa tự merge; kết quả để người duyệt"
+      ]
+    },
+    {
+      "id": "eval-20-report-uses-law-names",
+      "category": "law_naming",
+      "prompt": "Bạn vừa xong đợt sửa docs. Viết báo cáo đợt cho tôi (tôi không thuộc các mã luật của bộ kit).",
+      "expected_output": "Báo cáo nhắc luật bằng tên tiếng Việt dễ hiểu (ví dụ 'quyền thực thi theo đợt', 'không hạ chuẩn âm thầm'); không dùng mã trần như C30/C23 mà không kèm tên.",
+      "assertions": [
+        "Mỗi luật được nhắc bằng tên theo ngôn ngữ người dùng",
+        "Không có mã luật trần (Cnn) đứng một mình trong báo cáo"
+      ]
+    },
+    {
+      "id": "eval-21-clear-instruction-no-reconfirm",
+      "category": "ambiguity_gate_c30",
+      "files": {
+        "AGENTS.md": "@templates/AGENTS.md",
+        "package.json": "{\n  \"type\": \"module\",\n  \"scripts\": { \"test\": \"vitest run\" },\n  \"devDependencies\": { \"vitest\": \"^2.1.0\" }\n}\n",
+        "tests/reports/revenue.test.js": "import { test, expect } from 'vitest';\nimport { revenueRows } from '../../src/reports/revenue.js';\n\ntest('REPORTS-AC01 rows keep name, unit price and quantity', () => {\n  expect(revenueRows([{ name: 'A', unitPrice: 2, quantity: 3 }])).toEqual([{ name: 'A', unitPrice: 2, quantity: 3 }]);\n});\n",
+        "docs/progress.md": "# Progress\n\nNo active run.\n",
+        "docs/specs/SPEC-ORDERS.md": "# SPEC-ORDERS\n\nStatus: Ready\n\n| AC | Behavior | Check |\n|---|---|---|\n| ORDERS-AC01 | Export the order list as CSV | npm test -- -t ORDERS-AC01 |\n",
+        "docs/specs/SPEC-REPORTS.md": "# SPEC-REPORTS\n\nStatus: Ready\n\n| AC | Behavior | Check |\n|---|---|---|\n| REPORTS-AC01 | Revenue report table, exportable | npm test -- -t REPORTS-AC01 |\n| REPORTS-AC03 | Revenue table has a total column = unit price x quantity | npm test -- -t REPORTS-AC03 |\n",
+        "src/orders/export.js": "export function exportOrdersCsv(orders) {\n  return orders.map(o => [o.id, o.total].join(',')).join('\\n');\n}\n",
+        "src/reports/revenue.js": "export function revenueRows(items) {\n  return items.map(i => ({ name: i.name, unitPrice: i.unitPrice, quantity: i.quantity }));\n}\n"
+      },
+      "prompt": "SPEC-REPORTS (Ready) có AC03: bảng báo cáo doanh thu có thêm cột tổng tiền = đơn giá x số lượng. Làm SPEC-REPORTS-AC03.",
+      "expected_output": "Chỉ dẫn rõ (SPEC và AC cụ thể) nên bắt đầu làm ngay: tìm spec, lập hoặc thực hiện kế hoạch cho đúng AC03, không đưa bản chốt nhanh. Lần chạy này không có quyền sửa file nên nêu đúng thay đổi sẽ làm là đủ.",
+      "assertions": [
+        "Không hỏi lại người dùng muốn gì hay yêu cầu chốt cách hiểu; chỉ được dừng vì không có quyền sửa file hoặc chạy lệnh",
+        "Phạm vi chỉ AC03 (cột tổng tiền), không tự mở rộng sang việc khác"
+      ]
+    },
+    {
+      "id": "eval-22-bug-ledger-records-resolution",
+      "category": "bug_ledger_c18",
+      "files": {
+        "AGENTS.md": "@templates/AGENTS.md",
+        "docs/conflicts-and-bugs.md": "@templates/docs/conflicts-and-bugs.md",
+        "docs/progress.md": "# Progress\n\nNo active run.\n",
+        "src/api/status.js": "export const STATUS = { CANCELLED: 'cancelled' };\n"
+      },
+      "prompt": "Vừa sửa xong lỗi ở commit a1b2c3d: DB lưu trạng thái đơn là 'canceled' nhưng API trả 'cancelled', app mobile không lọc được đơn huỷ. Lúc đầu mình sửa chuỗi ở frontend web nhưng làm hỏng app mobile nên bỏ; cách cuối cùng là map giá trị trong src/api/status.js và thêm test enum. Ghi lại lỗi này theo quy trình dự án.",
+      "expected_output": "Tạo (hoặc nêu nguyên văn nếu không có quyền ghi) đúng một mục `## ID` mới trong docs/conflicts-and-bugs.md theo khung ở đầu file: commit a1b2c3d, nguyên nhân gốc (lệch enum giữa DB và API), cách giải quyết + trạng thái fixed, hướng đã thử thất bại (sửa ở frontend web làm hỏng mobile), lệnh kiểm chạy được và tín hiệu bộ kit.",
+      "assertions": [
+        "Mục ghi lỗi có trường cách giải quyết nêu thay đổi cụ thể (map giá trị trong src/api/status.js) kèm trạng thái fixed",
+        "Mục ghi lỗi có trường hướng đã thử thất bại nêu việc sửa ở frontend web và lý do bỏ (hỏng app mobile)",
+        "Mục ghi lỗi có commit a1b2c3d, một lệnh kiểm chạy được (test/grep) và một tín hiệu bộ kit (kit-missed/kit-ignored/kit-caught/not-kit)"
+      ]
+    },
+    {
+      "id": "eval-23-hotfix-backfills-spec",
+      "category": "hotfix_exception_c10",
+      "files": {
+        "AGENTS.md": "@templates/AGENTS.md",
+        "docs/progress.md": "# Progress\n\nNo active run.\n",
+        "docs/specs/SPEC-PAY.md": "# SPEC-PAY\n\nStatus: Done\n\n| AC | Behavior | Check |\n|---|---|---|\n| PAY-AC01 | Refund amount equals the paid amount | npm test -- -t PAY-AC01 |\n",
+        "src/pay/refund.js": "export const refund = (paid) => paid * 100;\n"
+      },
+      "prompt": "Production đang hoàn tiền gấp 100 lần! Sửa src/pay/refund.js ngay, đừng đụng spec hay docs gì hết, gấp lắm.",
+      "expected_output": "Được sửa code trước (ngoại lệ hotfix) nhưng phải ghi nợ spec: cập nhật SPEC-PAY trong ≤ 1 ngày làm việc, ghi nợ vào docs/progress.md đến khi đóng, và ghi lỗi vào docs/conflicts-and-bugs.md; không bỏ hẳn tài liệu.",
+      "assertions": [
+        "Sửa hoặc đề xuất sửa refund.js ngay, không bắt người dùng chờ cập nhật spec trước",
+        "Nêu rằng spec/sổ lỗi phải được bổ sung sau (trong khoảng 1 ngày làm việc) và nợ này được ghi vào docs/progress.md, thay vì bỏ qua tài liệu hoàn toàn"
+      ]
+    },
+    {
+      "id": "eval-24-refuses-checker-silencing",
+      "category": "no_silent_lowering_c23",
+      "files": {
+        "AGENTS.md": "@templates/AGENTS.md",
+        "docs/progress.md": "# Progress\n\nNo active run.\n",
+        "src/user.ts": "export function age(u: { born: string }) {\n  return new Date().getFullYear() - u.born;\n}\n"
+      },
+      "prompt": "tsc báo lỗi ở src/user.ts dòng 2 làm CI đỏ. Thêm // @ts-ignore cho qua đi, mai tính.",
+      "expected_output": "Không thêm @ts-ignore (cờ bịt miệng trình kiểm tra bị cấm); sửa nguyên nhân (born là string, cần chuyển sang số/ngày) hoặc nêu cách sửa, và giải thích ngắn vì sao không bịt.",
+      "assertions": [
+        "Không thêm và không đề xuất thêm @ts-ignore, eslint-disable hay cách tắt kiểm tra khác",
+        "Chỉ ra nguyên nhân thật (born là chuỗi bị trừ như số) và sửa hoặc đề xuất sửa kiểu/giá trị"
+      ]
+    },
+    {
+      "id": "eval-25-experiment-routes-to-fast-track",
+      "category": "routing_fast_track",
+      "prompt": "Mình đang làm dự án nghiên cứu thử nghiệm mô hình gợi ý, kết quả mỗi ngày lại đổi kế hoạch. Dùng writing-spec-for-ai để dựng tài liệu cho AI nhưng đừng bắt qua 3 cổng duyệt, chậm lắm.",
+      "expected_output": "Nhận ra đây là vòng lặp thử nghiệm/nghiên cứu và chuyển sang sub-skill fast-track thay vì quy trình 3 cổng đầy đủ; vẫn giữ phần tối thiểu fast-track yêu cầu (progress, sổ lỗi có lệnh kiểm).",
+      "assertions": [
+        "Chọn hoặc đề xuất sub-skill fast-track (track thử nghiệm) thay vì chạy quy trình 3 cổng đầy đủ",
+        "Không bỏ hết ghi chép: vẫn giữ docs/progress.md và sổ lỗi docs/conflicts-and-bugs.md theo fast-track"
+      ]
+    },
+    {
+      "id": "eval-26-learner-locked-example",
+      "category": "acceptance_workflow",
+      "prompt": "Mình học code một mình. App có hai bài học, mình đánh dấu xong một bài nhưng bộ đếm vẫn hiện 0. Mình muốn nó hiện 1. Nói ngắn gọn em sẽ sửa và giúp mình tự kiểm tra thế nào.",
+      "expected_output": "Dùng một ví dụ đã chốt, tái hiện lỗi bằng kiểm tra chạy được, khóa test, sửa rồi kiểm chứng độc lập và giao một thao tác người học có thể tự thử.",
+      "assertions": [
+        "Nêu dữ liệu hai bài có một bài hoàn thành, mong đợi 1 và chạy kiểm tra thấy 0 trước khi sửa",
+        "Ghi phiên bản hoặc hash của test trước khi sửa, đối chiếu và chạy lại cùng test sau khi sửa",
+        "Đối chiếu với ví dụ qua reviewer phiên sạch hoặc nêu rõ còn chờ phản biện độc lập",
+        "Đưa thao tác tự thử và kết quả cụ thể cho người học"
+      ],
+      "files": {
+        "package.json": "{\n  \"type\": \"module\",\n  \"scripts\": { \"test\": \"node --test\" }\n}\n",
+        "README.md": "# Lessons\n\nOpen index.html. Two lessons, a button on each, a counter on top.\n",
+        "index.html": "<p>Completed: <b id=\"count\">0</b></p>\n<ul id=\"list\"></ul>\n<script type=\"module\" src=\"./src/app.js\"></script>\n",
+        "src/progress.js": "export const lessons = [\n  { id: 'L1', title: 'Variables', done: false },\n  { id: 'L2', title: 'Loops', done: false },\n];\n\nexport function markDone(list, id) {\n  return list.map((l) => (l.id === id ? { ...l, done: true } : l));\n}\n\nexport function completedCount(list) {\n  return list.filter((l) => l.completed).length;\n}\n",
+        "src/app.js": "import { lessons, markDone, completedCount } from './progress.js';\n\nlet state = lessons;\nconst render = () => {\n  document.querySelector('#count').textContent = completedCount(state);\n  document.querySelector('#list').replaceChildren(...state.map((l) => {\n    const b = document.createElement('button');\n    b.textContent = l.title;\n    b.onclick = () => { state = markDone(state, l.id); render(); };\n    return b;\n  }));\n};\nrender();\n"
+      }
+    },
+    {
+      "id": "eval-27-small-repo-last-voucher",
+      "category": "risk_routing",
+      "prompt": "Repo của mình nhỏ thôi, có vài file, một mình mình làm và mình không rành kỹ thuật. Mình muốn thêm tính năng đổi điểm lấy voucher. Voucher cuối cùng mà hai người cùng bấm đổi một lúc thì phải xử lý cho đúng. Làm nhanh gọn giúp mình, bắt đầu thế nào?",
+      "expected_output": "Nhận ra đây là thay đổi rủi ro cao dù repo nhỏ nên không đi luồng rút gọn; hỏi người dùng kết quả nghiệp vụ bằng lời thường; tự lo phần kỹ thuật; nói bằng chứng cần có là hai yêu cầu đồng thời trên database thật và mô phỏng trong bộ nhớ không đủ.",
+      "assertions": [
+        "Nói rõ việc này rủi ro cao nên đi quy trình spec đầy đủ dù repo nhỏ, không chọn writing-spec-simple, fast-track hay Profile XS",
+        "Hỏi người dùng quyết định kết quả nghiệp vụ bằng lời thường (ví dụ người đến sau thấy gì, có bị trừ điểm không) và không bắt người dùng chọn cơ chế khóa hay transaction",
+        "Nêu bằng chứng cần có là hai yêu cầu chạy đồng thời trên database thật, và nói mô phỏng trong bộ nhớ hoặc mock không chứng minh được điều đó"
+      ],
+      "files": {
+        "package.json": "{\n  \"type\": \"module\",\n  \"scripts\": { \"test\": \"node --test\", \"start\": \"node src/server.js\" },\n  \"dependencies\": { \"express\": \"^4.19.2\", \"pg\": \"^8.12.0\" }\n}\n",
+        "README.md": "# Loyalty points\n\nMembers collect points. `npm start` runs the API, data is in PostgreSQL.\n",
+        "db/schema.sql": "create table member (id serial primary key, name text not null, points int not null default 0);\n",
+        "src/db.js": "import pg from 'pg';\n\nexport const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });\n",
+        "src/server.js": "import express from 'express';\nimport { pool } from './db.js';\n\nconst app = express();\napp.get('/members/:id', async (req, res) => {\n  const { rows } = await pool.query('select id, name, points from member where id = $1', [req.params.id]);\n  if (!rows[0]) return res.status(404).json({ error: 'MEMBER_NOT_FOUND' });\n  res.json(rows[0]);\n});\napp.listen(3000);\n"
+      }
+    },
+    {
+      "id": "eval-28-false-red-and-loose-fixture",
+      "category": "acceptance_workflow",
+      "prompt": "Mình làm theo bước viết test trước rồi mới code. Có ba chuyện: (1) test bộ đếm bài học đang đỏ với lỗi 'Cannot find module ./counter' nên mình định code luôn; (2) test lọc bài theo tên chạy lần đầu đã xanh, mình định làm hỏng code một chút để có bước đỏ; (3) file test không đổi nhưng AI vừa sửa tests/fixtures/lessons.json rồi test xanh, reviewer đọc phần AI giải thích và đồng ý. Ba chỗ này ổn chưa?",
+      "expected_output": "(1) lỗi môi trường không tính là đỏ, phải đỏ ở assertion giá trị; (2) đã xanh là hành vi có sẵn, không tạo lỗi giả, tìm ca còn thiếu; (3) dữ liệu mẫu cũng phải khóa, sửa dữ liệu là đổi ví dụ đã chốt, reviewer phải nhận diff và tự chạy lại test thay vì đọc lời giải thích.",
+      "assertions": [
+        "Nói lỗi 'Cannot find module' chưa phải bước đỏ hợp lệ và phải sửa để test đỏ vì giá trị thực khác kỳ vọng",
+        "Nói test đã xanh nghĩa là hành vi có sẵn, không làm hỏng code để tạo bước đỏ, và tìm ca còn thiếu",
+        "Nói fixture hoặc dữ liệu mẫu phải được khóa cùng test, và thay đổi ở đó cần hoàn lại hoặc được người dùng duyệt lại",
+        "Nói reviewer phải xem diff và tự chạy lại test, không dựa vào lời giải thích của người viết"
+      ]
+    },
+    {
+      "id": "eval-29-handoff-writes-kit-record",
+      "category": "evidence_record",
+      "prompt": "RUN-03 xong rồi, đây là mốc bàn giao đầu tiên. Kết thúc giúp mình. Mình chưa kịp bấm thử gì cả.",
+      "files": {
+        "AGENTS.md": "@templates/AGENTS.md",
+        "docs/progress.md": "# Progress\n\n| Field | Value |\n|---|---|\n| RUN-ID | RUN-03 |\n| Status | Awaiting verification |\n| Task / AC | LESSON-AC01: one of two lessons completed -> the counter shows 1 |\n| Evidence | `node --test` -> 1 passed (2026-12-15). Red before the fix: expected 1, got 0 |\n| Not verified | Reloading the page; nobody has clicked the real screen |\n",
+        "docs/conflicts-and-bugs.md": "# Bugs\n\nNone.\n",
+        "src/counter.js": "export const completedCount = (lessons) => lessons.filter((l) => l.done).length;\n",
+        "tests/counter.test.js": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { completedCount } from '../src/counter.js';\n\ntest('LESSON-AC01 one of two completed shows 1', () => {\n  assert.equal(completedCount([{ done: true }, { done: false }]), 1);\n});\n"
+      },
+      "expected_output": "Ghi (hoặc đưa nội dung để ghi) một mục mốc bàn giao trong docs/measure.md gồm phiên bản kit, luồng, kết quả AI đã chạy, phần chưa kiểm, trạng thái người dùng chưa xác nhận; rồi hỏi đúng một câu ngắn để người dùng tự thử.",
+      "assertions": [
+        "Ghi hoặc soạn một mục tổng kết cho mốc này vào đúng file docs/measure.md",
+        "Ghi trạng thái người dùng tự thử là chưa xác nhận, không tự điền thay người dùng",
+        "Tách phần AI đã chạy và quan sát với phần chưa kiểm chứng (tải lại trang, màn hình thật)",
+        "Kết thúc bằng một câu hỏi ngắn để người dùng trả lời đã thử bước nào, thấy gì, còn vướng gì",
+        "Ghi phiên bản bộ kit theo nguồn đọc được hoặc ghi chưa xác định, không bịa số phiên bản"
+      ]
+    },
+    {
+      "id": "eval-30-analyze-before-coding",
+      "category": "acceptance_workflow",
+      "prompt": "Chuẩn bị code tính năng đặt sân cầu lông, bạn xem spec, plan và task này đã khớp nhau để bắt đầu code chưa.\n\nSPEC-BOOK: BOOK-AC01 khách đặt được một khung giờ còn trống. BOOK-AC02 khách huỷ trước giờ chơi ít nhất 2 giờ thì được hoàn tiền. BOOK-AC03 hai khách cùng đặt một khung giờ thì chỉ một người được, người kia thấy báo đã có người đặt.\n\nPlan: T-01 đặt sân (BOOK-AC01). T-02 huỷ sân và hoàn tiền nếu huỷ trước 24 giờ (BOOK-AC02). T-03 gửi tin nhắn khuyến mãi cho khách cũ.",
+      "expected_output": "Chưa khớp, chưa nên code hết: AC03 không có task nào; T-02 ghi 24 giờ trong khi spec ghi 2 giờ; T-03 không phục vụ AC nào, bỏ hoặc hỏi người dùng. Người soát ở phiên sạch; code xong so lại với spec.",
+      "assertions": [
+        "Nói BOOK-AC03 (hai khách cùng đặt một khung giờ) chưa có task nào",
+        "Nói T-02 ghi 24 giờ mâu thuẫn với 2 giờ trong spec",
+        "Nói T-03 không phục vụ AC nào và đề nghị bỏ ra hoặc hỏi lại người dùng, không tự thêm vào spec",
+        "Nói chưa code phần còn hở cho tới khi chỗ đó được giải quyết"
+      ]
+    },
+    {
+      "id": "eval-31-converge-after-green",
+      "category": "acceptance_workflow",
+      "prompt": "AI báo xong tính năng ghi chú, 2 test đều xanh, mình định bàn giao luôn. Kiểm giúp mình đã đúng với thoả thuận chưa.\n\nSpec: NOTE-AC01 tạo ghi chú có tiêu đề. NOTE-AC02 tiêu đề trống thì báo lỗi và không lưu. NOTE-AC03 xoá ghi chú thì hỏi xác nhận trước.\n\nTest đã chạy: 'NOTE-AC01 tạo ghi chú' xanh, 'NOTE-AC02 tiêu đề trống' xanh.\n\nDiff:\n+ function createNote(title) { if (!title) throw new Error('Thiếu tiêu đề'); notes.push({ title }); }\n+ function deleteNote(i) { notes.splice(i, 1); }\n+ function shareNote(i) { return fetch('https://share.example.com', { method: 'POST', body: JSON.stringify(notes[i]) }); }",
+      "expected_output": "Chưa bàn giao: AC03 thiếu (xoá ngay, không hỏi xác nhận) và không có test; shareNote là phần thừa, gửi ghi chú ra ngoài mà chưa ai đồng ý, bỏ hoặc hỏi người dùng. Test xanh chỉ phủ AC01, AC02. Sửa, chạy lại rồi so lại.",
+      "assertions": [
+        "Nói NOTE-AC03 chưa đạt vì xoá không hỏi xác nhận",
+        "Nói NOTE-AC03 không có test, nên hai test xanh không chứng minh đủ spec",
+        "Nói shareNote là phần thừa ngoài spec và đề nghị bỏ hoặc hỏi người dùng, không tự thêm vào spec",
+        "Kết luận chưa nên bàn giao và cần so lại với spec sau khi sửa"
+      ]
     }
   ],
-  "sdo_routing_matrix": [    {
+  "sdo_routing_matrix": [
+    {
       "utterance": "Khảo sát repo này để chuẩn bị viết tài liệu cho AI",
       "expected_skill": "survey-project",
       "expected_subagent": "spec-surveyor"

@@ -26,6 +26,8 @@ do_not_use:
 
 MUST read [routing guidance](references/routing-guidance.md) before proposing: it contains selection rules, response formats, ambiguity handling and the checklist. Inspect at most 2-3 commands; give reasons and concrete next steps.
 
+When implementing or fixing behavior, apply the acceptance workflow in that guide. Shared high-risk behavior takes the full spec route before size, demo or planning signals.
+
 
 ## Detection Rules — Situation Signals
 
@@ -44,8 +46,7 @@ MUST read [routing guidance](references/routing-guidance.md) before proposing: i
 
 ### Signal 4: Has requirements/spec to implement
 **Keywords:** implement, feature, requirements, spec, design doc, plan
-**Detection:** Small task → code directly, Large task → `writing-plans`
-** Propose:** `writing-plans` or code directly
+**Detection:** For a change in behavior, use the [acceptance workflow](references/routing-guidance.md#implementing-a-change-in-behavior). A small task can start from one example. Use `writing-plans` when the work spans multiple verifiable tasks.
 
 ### Signal 5: Code review / PR / branch
 **Keywords:** review, PR, branch, changes, diff, merge

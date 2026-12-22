@@ -1,6 +1,6 @@
 # Trial run — handing an AI a part of the work that can be checked
 
-This is a **simulated example**, not an application that exists in the repo. The sample assignment below is not real execution authority. Rules: **per-batch execution authority** (`C30`) and **sources & knowledge limits** (`C31`) in [base-kit](base-kit.md); basis: [research](research-controlled-execution.md).
+This is a **simulated example**, not an application that exists in the repo. The sample assignment below is not real execution authority. Rules: **per-batch execution authority** (`C30 batch-authority`) and **sources & knowledge limits** (`C31 source-labels`) in [base-kit](base-kit.md); basis: [research](research-controlled-execution.md).
 
 ## Before and after
 

@@ -10,13 +10,13 @@
 
 | You say to the AI | AI automatically proposes | Why |
 |---|---|---|
-| *"Fix this bug"* / *"Test is failing"* | `systematic-debugging`  `verification-before-completion` | Find root cause before fixing, then run tests to confirm |
-| *"First time in this project"* (< 50 files) | `explore`  `writing-spec-simple` | Understand codebase architecture + create a light `AGENTS.md` for AI |
-| *"First time in a large project"* (>= 50 files) | `explore`  `writing-spec-for-ai` | Survey + full docs standardization per Profile M/L |
-| *"Implement feature X"* (multi-step) | `writing-plans`  code  `verification-before-completion` | Split tasks from spec/requirements before coding |
+| *"Fix this bug"* / *"Test is failing"* | `systematic-debugging` → `verification-before-completion` | Find root cause before fixing, then run tests to confirm |
+| *"First time in this project"* (< 50 files) | `explore` → `writing-spec-simple` | Understand codebase architecture + create a light `AGENTS.md` for AI |
+| *"First time in a large project"* (>= 50 files) | `explore` → `writing-spec-for-ai` | Survey + full docs standardization per Profile M/L |
+| *"Implement feature X"* (multi-step) | `writing-plans` → code → `verification-before-completion` | Split tasks from spec/requirements before coding |
 | *"Review this branch / PR"* | `code-review` | Parallel check on 2 axes: **Standards** (code style) and **Spec** (matches requirements) |
 | *"Refactor this code"* | `safe-refactor` | Restructure while preserving behavior, with before/after tests |
-| *"Write tests first, then code"* | `tdd` | RED  GREEN  REFACTOR flow |
+| *"Write tests first, then code"* | `tdd` | RED → GREEN → REFACTOR flow |
 | *"Done, please verify"* | `verification-before-completion` | Run real verification commands before claiming completion |
 
 ---
@@ -58,10 +58,10 @@ For project growth and workflow combinations, read [scaling patterns](references
 
 ### Five Golden Rules
 1. **NEVER** fix a bug before finding the root cause (`systematic-debugging`).
-2. **NEVER** guess when requirements are ambiguous — the AI must stop and ask (`C30`).
-3. **ALWAYS** run verification commands and show evidence before claiming done (`verification-before-completion`, `C29`).
-4. **ALWAYS** record bugs/contract conflicts in `docs/conflicts-and-bugs.md` (`C18`) to avoid repeating them.
-5. **ALWAYS** update the Spec when code behavior changes (`C11`).
+2. **NEVER** guess when requirements are ambiguous — the AI must stop and ask (`C30 batch-authority`).
+3. **ALWAYS** run verification commands and show evidence before claiming done (`verification-before-completion`, `C29 visible-test-evidence`).
+4. **ALWAYS** record bugs/contract conflicts in `docs/conflicts-and-bugs.md` (`C18 bug-ledger`) to avoid repeating them.
+5. **ALWAYS** update the Spec when code behavior changes (`C11 change-to-file-map`).
 
 ### Quick 5-Question Test (Are You on the Right Track?)
 1. Does the AI stop and ask when the spec is ambiguous instead of making things up?
@@ -70,9 +70,9 @@ For project growth and workflow combinations, read [scaling patterns](references
 4. Does the team review Spec / Plan before coding?
 5. Is starting a new session / onboarding a new person faster?
 
-> If **`>= 4/5` answers are "Yes"**  the project is on the right track! See the detailed **Monthly Health Check** table in `writing-spec-simple/references/scaling-and-evaluation.md`.
+> If **`>= 4/5` answers are "Yes"** → the project is on the right track! See the detailed **Monthly Health Check** table in `writing-spec-simple/references/scaling-and-evaluation.md`.
 
 ## When NOT to Use
 
 - When you already know the exact skill name and want to open that specific skill directly
-- When you need to look up the full list of 50+ skills by keyword  open `cheat-sheet`
+- When you need to look up the full list of 50+ skills by keyword → open `cheat-sheet`

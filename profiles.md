@@ -104,12 +104,12 @@ Mọi profile áp dụng **Quyền thực thi theo đợt** (`C30 batch-authorit
 
 ## Profile XS — Thay đổi nhỏ, rủi ro thấp (một lần duyệt)
 
-Chỉ dùng khi **tất cả** đều đúng: không chạm xác thực/phân quyền, thanh toán, dữ liệu cá nhân hay migration dữ liệu đã phát hành; ≤ 3 AC; mỗi AC có lệnh kiểm chạy được (`verify_cmd`). Sai một điều → dùng S/M.
+Chỉ dùng khi **tất cả** đều đúng: không chạm xác thực/phân quyền, tiền/điểm/tồn kho/hạn mức, dữ liệu cá nhân, migration dữ liệu đã phát hành hay bản ghi mà hai người có thể sửa cùng lúc; ≤ 3 AC; mỗi AC có lệnh kiểm chạy được (`verify_cmd`). Sai một điều → dùng S/M.
 
 | Bước chuẩn | Profile XS |
 |---|---|
 | Cổng 1, 5a/5b, Cổng 2 (mỗi bước một lượt) | Một lượt: viết đề xuất + 1 spec ngắn (hoặc một mục trong `docs/spec.md`) + sửa `AGENTS.md` nếu cần → phản biện phiên sạch (`spec-challenger`) → trình tất cả, người dùng **duyệt một lần** |
-| Cổng 3 thử docs | Thay bằng chạy `verify_cmd` của từng AC trước khi code (lệnh phải chạy được và đang đỏ) |
+| Cổng 3 thử docs | Thay bằng chạy `verify_cmd` của từng AC trước khi code (lệnh chạy được và đỏ vì giá trị sai; đỏ do môi trường thì sửa môi trường, đã xanh thì ghi là hành vi có sẵn, không tạo lỗi giả) |
 | Bước 8 viết code | Giữ nguyên quyền theo đợt: làm → kiểm → báo cáo → dừng |
 
 Ghi lý do trong đề xuất (`Profile: XS vì <…>`) để người dùng thấy và nâng lên S/M nếu muốn. Khác `fast-track`: fast-track dành cho dự án thử nghiệm đổi hướng hằng ngày; XS dành cho thay đổi nhỏ trong dự án ổn định.

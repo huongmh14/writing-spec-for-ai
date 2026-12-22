@@ -53,6 +53,10 @@ TARGET_ROOTS=(
 SUBSKILLS=()
 for d in "$SOURCE_DIR"/skills/*/; do [ -f "${d}SKILL.md" ] && SUBSKILLS+=("$(basename "$d")"); done
 
+# Installed copies have no .git, so stamp the exact source version for docs/measure.md entries. "-dirty" = uncommitted edits.
+KIT_VERSION="unknown"
+[ -e "$SOURCE_DIR/.git" ] && KIT_VERSION="$(git -C "$SOURCE_DIR" describe --tags --always --dirty 2>/dev/null || echo unknown)"
+
 echo "[2/4] Installing main orchestrator skill ($SKILL_NAME)..."
 
 for ROOT in "${TARGET_ROOTS[@]}"; do
@@ -63,7 +67,9 @@ for ROOT in "${TARGET_ROOTS[@]}"; do
         --exclude='.git' \
         --exclude='.github' \
         --exclude='dist' \
+        --exclude='.omc' \
         -cf - . | tar -C "$DEST" -xf -
+    printf '%s\n' "$KIT_VERSION" > "$DEST/KIT-VERSION"
     if [ -f "$DEST/templates/project-skill/SKILL.md" ]; then
         mv "$DEST/templates/project-skill/SKILL.md" "$DEST/templates/project-skill/SKILL.template.md"
     fi

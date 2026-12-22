@@ -1,26 +1,40 @@
 # Progress
 
+## 2026-12-15 - Learner workflow and evidence from projects (D-11..D-15; no commit or push, per user)
+
+- [x] Risk before size at every entry, meaningful red, freeze covers test data, reviewer reruns (ROUTE-003, TEST-002). Voucher race: real PostgreSQL, SQL level only.
+- [x] `docs/measure.md` per milestone, `audit-project.ps1 -Evidence`, `KIT-VERSION`. Real records: 0.
+- [~] Evals 26-29 only (haiku, 3 runs, lean layout, old vs new): 27 up 11 -> 44%, 26 20 -> 27% (noise), 28 100 -> 100%, 29 47 -> 47%.
+- [x] Analyze and Converge steps, `[ANALYZE]` / `[CONVERGE]` warnings (D-13). Evals 30, 31: 100% old and new, so guards only.
+- [x] Stats file: `-Report` (D-14). Records in ordinary chats (D-15).
+- [ ] Full gate (haiku, 31 cases x 5): **FAIL 2026-12-21** (`LOCKED`, `HURT>1`), +2.7 points/eval on the 20 comparable cases, no run errors, $2.27. Open: eval-09 a2 5/5 -> 2/5 (invented NFR numbers kept in the table as "AI proposed, unconfirmed"); eval-08 a1 4/5 -> 1/5 (empty folder, split judge votes: the case needs `files`). The gate does not load the shared rule files, so D-16 in ordinary chats is only covered by the chat trials. `validate.ps1` fails here only on `improvement-proposal.md`.
+- [x] Nine steps for important features in the shared rule files and both `AGENTS` templates (D-16): 0/9 -> 10/10 chats stop before coding (haiku). Details: [M1](measure.md).
+- [x] eval-09: rule in `SKILL.md` Hard Rule 2, a2 5/10 -> 7/10 (NFR-001). eval-08: project fixture and a plan assertion, 93 points (EVAL-002 recurrence; signature changed, not gated).
+- [x] Full gate (haiku, 31 x 5) **PASS 2026-12-22**: +2.1 points/eval on 19 comparable cases (67.6 -> 69.6), no LOCKED, no HURT, no run errors, $2.58; REGRESSED (not blocking) eval-14 a2, eval-15 a1, eval-17 a1, eval-19 a1. eval-09 a2 4/5. Result: `evals/results/candidate-330f574-dirty-2026-12-22.json`.
+- [x] Baseline promoted 2026-12-22 with the user's approval: `evals/baseline.json` = the PASS result above (31 cases, incl. the new eval-08), then committed and reinstalled.
+- **Resume here:** first real project record; then look at the four non-blocking regressions, starting with eval-14 a2. `README.md` was found emptied in the working tree and restored from HEAD.
+
 ## Current batch
 
-- RUN-ID: IMP-BATCH3-20261126 (IMP-14 eval runner + IMP-16 GUARD-style regression gate).
-- Authorization: user asked to research GUARD (arXiv 2611.23476) and implement it in the kit. No commit or push authorized yet; working tree on `improve/spec-kit-batches` (base `b6e3cf8`).
+- RUN-ID: IMP-BATCH4-20261202 (C18 resolution field, kit review fixes; D-09, DRIFT-001, ENC-002).
+- Authorization: user asked for the resolution field, a commit, and a review of the kit, then chose to fix all five review groups (C18, Done/C01, token budget, missing evals, simple track) and to run the eval gate on haiku before committing. Two commits on `improve/spec-kit-batches`: `330f574` (IMP-14/16, previous batch) and this batch. No push authorized.
 
 ## Verified status
 
-- [x] IMP-14/16 runner: `scripts/eval-gate.ps1` turns `evals/evals.json` into `claude plugin eval` cases (one LLM grader per assertion), runs them (`--runs 5`, no ablation, report not published), and writes a per-assertion pass-rate matrix.
-- [x] IMP-16 gate: LOCKED / MISSING block; REGRESSED, UNSOLVED, FIXED, CHANGED, NEW listed; HURT evals (> 15-point drop) ≤ 1 and gain must beat hurt; `-Promote` accepts as `evals/baseline.json`; rejected edits go to `evals/rejected-edits.jsonl` (deduplicated). See D-08.
-- [x] Smoke run (1 case, 1 run, haiku, $0.008): pipeline end to end, trace shows the agent calls `Skill writing-spec-for-ai` in an isolated home and never sees `eval-cases/`. EVAL-001 fixed on the way.
-- [x] `[iff]` gotchas: project-skill template, C18 row in base-kit, `audit-project.ps1` WARN GOTCHA-IFF / GOTCHA-LEN (2,500 chars). Audit of D:\ shows 0 new warnings.
-- [x] Gates: `test-validation.ps1` (6 gate scenarios, ledger + dedup, under-5-run no-lock, promote, build count per assertion; gotcha fixtures), `validate.ps1`, `skill-health-check.sh` pass. Main path ~32.6k of 33,000.
-- [x] Baseline `evals/baseline.json` (2026-11-26, haiku, 21 evals x 5 runs, $1.16): 70 assertions; 32 pass every run, 16 pass >50%, 7 pass <=50% but not never, 15 never; mean 0.66.
-- [~] eval-02 and eval-18 still run in an empty folder (same class as EVAL-002): their low scores do not measure the kit. They need `files` fixtures. Other low cases not yet diagnosed.
+- [x] C18: ledger template = one `## ID` entry with labelled fields (resolution + status, failed attempts, check, last verified, kit signal); six restated field lists replaced by pointers; base-kit C18 row covers ledger and gotchas.
+- [x] `audit-project.ps1` resolution WARN matches the label; `test-validation.ps1` audits the filled template (silent), an entry without resolution (warns) and the kit's own ledger (no `[LEDGER]`; 8 entries backfilled with kit signals).
+- [x] C01: one chain in every file; `validate.ps1` [C01] + negative fixture.
+- [x] Done: `must` ACs in the table, `later` under Out of scope.
+- [x] Budget: main path counts decisions.md + glossary.md, 17 files ~33.4k tokens (ratchet 33,400, was 33,000 without them); AGENTS template doc-authoring clause shortened.
+- [x] Simple track: `SPEC-AUTH` / `AUTH-AC01` like its template; C31 instead of C30 for "never guess"; ledger required from the first bug.
+- [x] [ENCODING]: BOM-less `.ps1` with non-ASCII fails `validate.ps1` (ENC-002).
+- [ ] Eval gate (haiku, 25 evals x 5): **FAIL 2026-12-03** (`HURT>1, gain<=hurt`, -2.5 points/eval, no LOCKED). Full run 07:42-09:00 scored the five `files` cases 0 because `bash` was the WSL stub (ENV-001 recurrence, now a pre-run check); those five were rerun with Git Bash and merged (`evals/results/candidate-330f574-dirty.json`). HURT: eval-19 -33 (a0 4/5 -> 1/5: answers wrote `claude -p ... --max-turns` without `/goal`; the recipe is only in `templates/adapters/CLAUDE.md:10`, unchanged, and SKILL.md does not route "run an AC unattended" to it), eval-21 -20 (a0 2/5 -> 0/5: answers asked about the test framework because the fixture has no `package.json`). Baseline not promoted.
 
 ## Remaining limits and handoff
 
-- Next: every behaviour edit goes through the gate (kit AGENTS.md, Verify). Add fixtures for eval-02/18, then re-record those cases.
-- 21 evals is small: one flaky eval is ~5% of the suite; add an eval per new bug-ledger entry.
-- Noise measured 2026-11-26 (eval-16, eval-19; same kit, 2 batches x 5 runs): per-assertion pass rate moved up to 0.4, per-eval score up to 13.3 points (Noise = 15); no false LOCKED/HURT. Cost per case-batch: haiku ~$0.036, sonnet ~$0.35. eval-16 a3 asks about a second prompt and cannot be shown in one turn; eval-16 a1 never passes (cause not checked).
-- Fixtures (eval-16, eval-21) work on haiku. Open behaviour findings, not harness faults as far as checked: eval-16 a1 answers run 8-13 lines against the 5-line quick confirm; eval-21 a0 usually ends by asking more questions (partly because the run has no write tools).
-- Then: IMP-07 deeper token cuts (now measurable), batch 3 (IMP-08 routine card, IMP-09 weekly audit, IMP-04 drift checks).
-- Batch 2 (IMP-05..07): Profile XS, runnable AC checks, law slugs, main-path ratchet; see D-07, NAME-001. Batch 1 (IMP-01..03): see D-06, AUDIT-001/002.
-- Previous batch: [progress-archive/2026-11-09-spec-agent-execution.md](progress-archive/2026-11-09-spec-agent-execution.md).
+- **Resume here (stop point 2026-12-03 09:25):** gate FAILED (see above); user chose "fix and rerun": SKILL.md Step 8 routes one unattended AC to the `/goal` recipe (ROUTE-002), eval-21 fixture gets `package.json` + a test (EVAL-002 recurrence), self-test ledger isolation fixed; full gate rerun started 2026-12-03 ~11:45 with Git Bash first on PATH. PASS: commit + push as below. Previous handoff, kept for the commands: (1) Keep the machine awake and Claude Code open, with Git Bash first on PATH; run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/eval-gate.ps1 -Run -Model haiku -Promote -Note "IMP-BATCH4: C18 ledger contract + resolution, C01 one order, must/later Done, budget, eval-22..25"`. If the shell dies, the result matrix is still in `evals/results/candidate-<commit>.json`; re-gate it with `-New <that file> -Promote` (no model calls). (2) PASS: commit batch 4 (files of `git status`, incl. `docs/progress-archive/2026-11-26-imp-batch3.md`), then `git push -u origin improve/spec-kit-batches` (user approved; branch not yet on origin; pushes `7e95d64`..`330f574` too; never `main`). FAIL: fix LOCKED/REGRESSED first, do not commit.
+
+- Review findings not taken: `lenses.md` / `anti-rationalization.md` behind a conditional pointer (mandatory reads, need eval evidence); ledger size cap (rg-only reading makes it unnecessary for now).
+- eval-02 and eval-18 still need `files` fixtures; 15 assertions never passed in the 2026-11-26 baseline and cannot gate anything until fixed or retired.
+- Then: IMP-07 deeper token cuts (20k target), IMP-08 routine card, IMP-09 weekly audit, IMP-04 drift checks.
+- Earlier batches: [IMP-BATCH3](progress-archive/2026-11-26-imp-batch3.md) (D-08, EVAL-001/002), batch 2 (D-07, NAME-001), batch 1 (D-06, AUDIT-001/002), [2026-11-09](progress-archive/2026-11-09-spec-agent-execution.md).

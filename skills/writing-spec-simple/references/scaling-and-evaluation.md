@@ -75,7 +75,7 @@ code / test fails → systematic-debugging → fix + regression test → log to 
 - **When to use:** Whenever tests go red, runtime errors, contract drift (enum/API/DB/port), or revert/hotfix is needed.
 - **Hard rules:**
   - **Never guess-fix blindly:** Must pass Phase 1 of `systematic-debugging` to find the root cause.
-  - **Never let an error recur twice (`C18`):** Log to `docs/conflicts-and-bugs.md` (symptom, root cause, commit SHA, blast radius, automated blocking check).
+  - **Never let an error recur twice (`C18`):** Add one `## ID` entry to `docs/conflicts-and-bugs.md` (fields per `templates/docs/conflicts-and-bugs.md`).
   - **Spec sync (`C10 hotfix-exception`, `C11 change-to-file-map`):** If the bug came from a missing spec constraint or a hotfix changed behavior, add the `AC` to the spec within 1 workday.
 
 ### Pattern 4: Zero-Loss Upgrade Path (`writing-spec-simple` → `writing-spec-for-ai`)
@@ -107,7 +107,7 @@ writing-spec-simple ──(exceeds 50 files / >= 3 people / needs Packs)──�
 
 - [x] **Specs have living, verifiable structure:**
   - `AGENTS.md` has `build` / `test` / `lint` commands that actually run (`C19 check-effects`).
-  - Each spec has an ID (`SPEC-001`), clear requirements, and acceptance criteria (`AC-1`, `AC-2`) in `GIVEN / WHEN / THEN` form linked to test function names (`C04 traceable-ids`).
+  - Each spec has an ID (`SPEC-AUTH`), clear requirements, and acceptance criteria (`AUTH-AC01`, `AUTH-AC02`) in `GIVEN / WHEN / THEN` form linked to test function names (`C04 traceable-ids`).
   - Spec status follows the lifecycle (`Draft` → `Ready` → `In progress` → `Done`).
   - Architecture decisions go to `docs/decisions.md` (`D-xx`), historical bugs to `docs/conflicts-and-bugs.md` (`C18`).
 - [x] **Disciplined AI, no guessing:**

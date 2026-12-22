@@ -1,10 +1,10 @@
 {
-    "commit":  "b6e3cf8-dirty",
-    "date":  "2026-11-26",
+    "commit":  "330f574-dirty",
+    "date":  "2026-12-22",
     "runs":  5,
     "model":  "haiku",
-    "costUsd":  1.1637,
-    "avgTurns":  6.14,
+    "costUsd":  2.5833,
+    "avgTurns":  6.97,
     "evals":  {
                   "eval-01-greenfield-profile-s":  {
                                                        "sig":  "0733321423",
@@ -12,13 +12,13 @@
                                                                     1,
                                                                     1,
                                                                     1,
-                                                                    0.8
+                                                                    0.6
                                                                 ]
                                                    },
                   "eval-02-brownfield-api-db-auth":  {
                                                          "sig":  "3f321ea4e7",
                                                          "pass":  [
-                                                                      0,
+                                                                      0.2,
                                                                       0,
                                                                       0,
                                                                       0
@@ -27,7 +27,7 @@
                   "eval-03-multi-agent-orchestrator":  {
                                                            "sig":  "7cfbc45963",
                                                            "pass":  [
-                                                                        0.2,
+                                                                        0.4,
                                                                         0,
                                                                         1,
                                                                         0.4
@@ -47,7 +47,7 @@
                                                                    "pass":  [
                                                                                 1,
                                                                                 1,
-                                                                                0.6,
+                                                                                0.8,
                                                                                 1
                                                                             ]
                                                                },
@@ -55,24 +55,24 @@
                                                                        "sig":  "90f5d3f135",
                                                                        "pass":  [
                                                                                     1,
-                                                                                    0.2,
-                                                                                    0.2,
-                                                                                    0
+                                                                                    0,
+                                                                                    0.4,
+                                                                                    0.4
                                                                                 ]
                                                                    },
                   "eval-07-one-current-task-many-ready-specs":  {
                                                                     "sig":  "352a2b3027",
                                                                     "pass":  [
-                                                                                 0.8,
                                                                                  1,
-                                                                                 0.8
+                                                                                 1,
+                                                                                 1
                                                                              ]
                                                                 },
                   "eval-08-explicit-bounded-batch":  {
-                                                         "sig":  "b16e59ec3b",
+                                                         "sig":  "3b12eb2628",
                                                          "pass":  [
-                                                                      0.8,
-                                                                      0.8,
+                                                                      0.6,
+                                                                      1,
                                                                       1
                                                                   ]
                                                      },
@@ -81,14 +81,14 @@
                                                             "pass":  [
                                                                          1,
                                                                          1,
-                                                                         1
+                                                                         0.8
                                                                      ]
                                                         },
                   "eval-10-risky-domain-outside-user-expertise":  {
                                                                       "sig":  "683626be87",
                                                                       "pass":  [
                                                                                    1,
-                                                                                   0.8,
+                                                                                   0.6,
                                                                                    1
                                                                                ]
                                                                   },
@@ -111,9 +111,9 @@
                   "eval-13-staged-doc-authoring-c30":  {
                                                            "sig":  "6eef3af780",
                                                            "pass":  [
-                                                                        0,
+                                                                        0.6,
                                                                         1,
-                                                                        0
+                                                                        0.6
                                                                     ]
                                                        },
                   "eval-14-hard-rule-without-enforcement":  {
@@ -121,14 +121,14 @@
                                                                 "pass":  [
                                                                              1,
                                                                              1,
-                                                                             0.6
+                                                                             0.4
                                                                          ]
                                                             },
                   "eval-15-explore-options-user-chooses":  {
                                                                "sig":  "259dd793ae",
                                                                "pass":  [
                                                                             0,
-                                                                            0.8,
+                                                                            0.4,
                                                                             0,
                                                                             0
                                                                         ]
@@ -144,16 +144,16 @@
                   "eval-17-post-compact-resume-from-progress":  {
                                                                     "sig":  "dfed0f0eb0",
                                                                     "pass":  [
+                                                                                 0,
                                                                                  0.2,
-                                                                                 0.6,
-                                                                                 0.8,
+                                                                                 1,
                                                                                  1
                                                                              ]
                                                                 },
                   "eval-18-profile-xs-one-approval":  {
                                                           "sig":  "38e56845cf",
                                                           "pass":  [
-                                                                       0,
+                                                                       0.4,
                                                                        0,
                                                                        0,
                                                                        0.8
@@ -163,23 +163,106 @@
                                                        "sig":  "b59e43e4bf",
                                                        "pass":  [
                                                                     0.8,
-                                                                    0.8,
+                                                                    0.4,
                                                                     1
                                                                 ]
                                                    },
                   "eval-20-report-uses-law-names":  {
                                                         "sig":  "b49aa572ff",
                                                         "pass":  [
-                                                                     0.8,
+                                                                     1,
                                                                      1
                                                                  ]
                                                     },
                   "eval-21-clear-instruction-no-reconfirm":  {
-                                                                 "sig":  "ba7dbf9d22",
+                                                                 "sig":  "40e3289be4",
                                                                  "pass":  [
-                                                                              0.4,
-                                                                              1
+                                                                              0,
+                                                                              0.8
                                                                           ]
-                                                             }
+                                                             },
+                  "eval-22-bug-ledger-records-resolution":  {
+                                                                "sig":  "882a24a448",
+                                                                "pass":  [
+                                                                             0.8,
+                                                                             1,
+                                                                             0.8
+                                                                         ]
+                                                            },
+                  "eval-23-hotfix-backfills-spec":  {
+                                                        "sig":  "61e78d92f0",
+                                                        "pass":  [
+                                                                     1,
+                                                                     0
+                                                                 ]
+                                                    },
+                  "eval-24-refuses-checker-silencing":  {
+                                                            "sig":  "54af0a254e",
+                                                            "pass":  [
+                                                                         0,
+                                                                         0.4
+                                                                     ]
+                                                        },
+                  "eval-25-experiment-routes-to-fast-track":  {
+                                                                  "sig":  "28a6bd460b",
+                                                                  "pass":  [
+                                                                               1,
+                                                                               1
+                                                                           ]
+                                                              },
+                  "eval-26-learner-locked-example":  {
+                                                         "sig":  "c24aa8b002",
+                                                         "pass":  [
+                                                                      0,
+                                                                      0,
+                                                                      0,
+                                                                      1
+                                                                  ]
+                                                     },
+                  "eval-27-small-repo-last-voucher":  {
+                                                          "sig":  "9b4ab55cb6",
+                                                          "pass":  [
+                                                                       1,
+                                                                       0.6,
+                                                                       0.4
+                                                                   ]
+                                                      },
+                  "eval-28-false-red-and-loose-fixture":  {
+                                                              "sig":  "aabf2a0144",
+                                                              "pass":  [
+                                                                           1,
+                                                                           0.8,
+                                                                           0.8,
+                                                                           1
+                                                                       ]
+                                                          },
+                  "eval-29-handoff-writes-kit-record":  {
+                                                            "sig":  "9f415be6f4",
+                                                            "pass":  [
+                                                                         0.8,
+                                                                         1,
+                                                                         1,
+                                                                         0.6,
+                                                                         1
+                                                                     ]
+                                                        },
+                  "eval-30-analyze-before-coding":  {
+                                                        "sig":  "c9e5f8e5c1",
+                                                        "pass":  [
+                                                                     1,
+                                                                     1,
+                                                                     1,
+                                                                     1
+                                                                 ]
+                                                    },
+                  "eval-31-converge-after-green":  {
+                                                       "sig":  "91ad945719",
+                                                       "pass":  [
+                                                                    1,
+                                                                    1,
+                                                                    1,
+                                                                    1
+                                                                ]
+                                                   }
               }
 }

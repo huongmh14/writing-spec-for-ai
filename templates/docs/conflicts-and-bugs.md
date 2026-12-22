@@ -1,28 +1,20 @@
 # Sổ tay Lỗi, Xung đột Hợp đồng & Bài học Lịch sử (`conflicts-and-bugs.md`)
 
-> Mục đích: Ghi nhận **mọi** lỗi thực tế (bug/hotfix/revert), xung đột hợp đồng liên module/repo (Enum DB, API route, Port, Schema, giới hạn phần cứng/UI) đã xảy ra trong dự án để:
-> 1. AI Agent và Reviewer đối chiếu trước khi viết/duyệt code mới, không lặp lại lỗi cũ.
-> 2. Làm nguồn dữ liệu chuẩn (Ground Truth) cho công cụ kiểm tra cơ học (`Gate 0`) và bộ kiểm thử hồi quy.
+> Mục đích: ghi **mọi** lỗi thực tế (bug/hotfix/revert) và xung đột hợp đồng liên module/repo (Enum DB, API route, Port, Schema, giới hạn phần cứng/UI) để AI Agent và Reviewer không lặp lại lỗi cũ, và làm nguồn cho kiểm tra cơ học (`Gate 0`) cùng test hồi quy.
+>
+> Cách đọc: không đọc cả file; trước khi sửa một vùng, chạy `rg -n "<file|module|enum>" docs/conflicts-and-bugs.md` rồi chỉ mở mục khớp.
+>
+> Cách ghi: mỗi lỗi **một mục `## ID`** theo khung dưới, thêm trước khi báo xong đợt (nghĩa các tín hiệu bộ kit: đầu file `measure.md`; lỗi lộ ra sau bàn giao thì thêm cả dòng *Sau bàn giao* ở đó). Sửa dứt điểm một mục `workaround`/`open` thì cập nhật mục cũ, không thêm mục mới. `scripts/audit-project.ps1` của bộ kit cảnh báo mục thiếu commit, tín hiệu, lệnh kiểm hoặc cách giải quyết.
 
----
+## BUG-01 - <tiêu đề ngắn>: <fixed | workaround | open>
 
-## 1. Bảng Tổng hợp Lỗi & Xung đột Đã Gặp
-
-Mỗi khi phát hiện hoặc sửa xong một bug / xung đột / revert, **bắt buộc** thêm 1 dòng vào bảng dưới đây trước khi đóng đợt (ý nghĩa 4 tín hiệu: `references/kit-evidence.md`):
-
-| ID | Ngày / Commit SHA | Phân loại (`Enum` / `API` / `DB` / `Port` / `UI` / `Logic`) | Mô tả triệu chứng & Xung đột | Nguyên nhân gốc (Root Cause) | Cách chặn tự động bằng máy (`Gate 0` / Test / Lint) | Ngày kiểm lần cuối | Tín hiệu bộ kit (`kit-missed` / `kit-ignored` / `kit-caught` / `not-kit`) · track · phiên bản kit |
-|---|---|---|---|---|---|---|---|
-| `BUG-01` | `YYYY-MM-DD` · `<sha>` | `<loại>` | `<chuyện gì đã xảy ra>` | `<vì sao AI/người viết gây lỗi>` | `<lệnh grep / test / constraint chặn lỗi này>` | `YYYY-MM-DD` | `<tín hiệu>` · `<fast-track/simple/full>` · `<tag hoặc sha của kit>` |
-
----
-
-## 2. Chi tiết Các Ca Điển hình (Dùng làm mẫu cho AI Review)
-
-### `BUG-01` — <Tiêu đề ngắn gọn>
-- **Vùng file bị ảnh hưởng:** `<path/to/file>`
-- **Dấu hiệu nhận biết trong Diff (Smell):** `<mẫu code hoặc cấu hình sai>`
-- **Hợp đồng đúng phải tuân thủ:** `<trích dẫn file SQL / OpenAPI / SPEC-xx / D-xx>`
-- **Lệnh kiểm tra cơ học (0 token):**
-  ```bash
-  <lệnh kiểm tra nhanh>
-  ```
+- **Ngày / Commit:** <YYYY-MM-DD> · `<sha>` (hoặc `no commit: <lý do>`)
+- **Phân loại · Vùng file:** <Enum | API | DB | Port | UI | Logic> · `<path/to/file>`
+- **Triệu chứng:** <chuyện gì đã xảy ra, xung đột với cái gì>
+- **Nguyên nhân gốc:** <vì sao AI/người viết gây lỗi>
+- **Cách giải quyết (Resolution):** <đã sửa gì, ở file/hàm/cấu hình nào>; `workaround`/`open` ghi phần còn lại + link issue
+- **Hướng đã thử thất bại (Failed attempts):** <cách đã thử, vì sao không được> hoặc `không có`
+- **Dấu hiệu trong diff (Smell) · Hợp đồng đúng:** <mẫu code/cấu hình sai> · <SPEC-xx / D-xx / file SQL / OpenAPI>
+- **Lệnh kiểm (Check, 0 token):** `<lệnh grep / test / lint chặn lỗi này>`
+- **Kiểm lần cuối:** <YYYY-MM-DD>
+- **Tín hiệu bộ kit:** <kit-missed | kit-ignored | kit-caught | not-kit:product | not-kit:env> · <fast-track | simple | full> · <nội dung KIT-VERSION | chưa xác định>

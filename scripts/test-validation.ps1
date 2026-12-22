@@ -50,13 +50,20 @@ try {
     Assert-Gate 1 @('[RATCHET]')
     Write-FixtureFile $skillPath $skill
 
+    # Every project template must carry the evidence step (D-11) and the freeze on test data (TEST-002).
+    $simpleTpl = 'skills/writing-spec-simple/templates/AGENTS.simple.md'
+    $simpleText = [IO.File]::ReadAllText((Join-Path $fixture $simpleTpl))
+    Write-FixtureFile $simpleTpl ($simpleText -replace 'docs/measure\.md', 'x' -replace 'fixture, mock', 'x')
+    Assert-Gate 1 @('Evidence entry at handoff (D-11)', 'Freeze covers test data (TEST-002)')
+    Write-FixtureFile $simpleTpl $simpleText
+
     # Law registry: an unknown code, a bare first mention and a wrong slug must each fail.
     $dropped = 'C3' + '2'  # assembled so the [RETIRED] gate does not flag this script
     Write-FixtureFile 'references/law-fixture.md' "Uses ``C99``, then ``C17`` bare, then ``C30 wrong-slug``, ``C18 bug-ledger`` then ``C18 wrong``, and ``C30/$dropped``.`n"
     Assert-Gate 1 @('uses unknown or dropped law C99', 'first mention of C17 in references/law-fixture.md', 'writes C30 wrong-slug', 'writes C18 wrong', "dropped law $dropped in ``C30/$dropped``")
     Remove-Item -LiteralPath (Join-Path $fixture 'references/law-fixture.md')
     $baseKit = [IO.File]::ReadAllText((Join-Path $fixture 'references/base-kit.md'))
-    Write-FixtureFile 'references/base-kit.md' ($baseKit -replace '(?m)^\| C05 \| `ac-status` \|', '| C05 | — |')
+    Write-FixtureFile 'references/base-kit.md' ($baseKit -replace '(?m)^\| C05 \| `ac-status` \|', ('| C05 | ' + [char]0x2014 + ' |'))
     Assert-Gate 1 @('lists 30 law slugs (expected 31')
     Write-FixtureFile 'references/base-kit.md' $baseKit
     # Main-path token ratchet: growing a main-path template past the budget must fail.
@@ -64,6 +71,14 @@ try {
     Write-FixtureFile 'templates/AGENTS.md' ($agentsTpl + ('x' * 40000))
     Assert-Gate 1 @('[BUDGET] main path is')
     Write-FixtureFile 'templates/AGENTS.md' $agentsTpl
+    # A BOM-less .ps1 with a non-ASCII literal must fail (PowerShell 5.1 reads it as ANSI).
+    Write-FixtureFile 'scripts/enc-fixture.ps1' ("'gi" + [char]0x1EA3 + "i'`n")
+    Assert-Gate 1 @('[ENCODING] scripts/enc-fixture.ps1 has non-ASCII text without a UTF-8 BOM')
+    Remove-Item -LiteralPath (Join-Path $fixture 'scripts/enc-fixture.ps1')
+    # A second source-of-truth order, or the ledger ranked as a source, must fail.
+    Write-FixtureFile 'references/order-fixture.md' "Order: ``decisions.md`` > ``specs/`` > ``AGENTS.md`` > existing code.`n`n| 4 | ``docs/conflicts-and-bugs.md`` | ledger |`n"
+    Assert-Gate 1 @('[C01] references/order-fixture.md states another source-of-truth order', '[C01] references/order-fixture.md ranks the bug ledger')
+    Remove-Item -LiteralPath (Join-Path $fixture 'references/order-fixture.md')
     Assert-Gate 0 @('ALL CHECKS PASSED')
 
     # Lean-installed layout (sub-skills renamed to sub-skill.md, links rewritten) must pass the same gate.
@@ -77,7 +92,7 @@ try {
         if ($n -ne $t) { [IO.File]::WriteAllText($_.FullName, $n, $utf8) }
     }
     $leanOut = & $shell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $lean 'scripts/validate.ps1') 2>&1
-    if ($LASTEXITCODE -ne 0 -or -not ($leanOut -join "`n").Contains('Main path (new project docs, 15 files)')) { throw "Lean layout should pass the gate:`n$($leanOut -join "`n")" }
+    if ($LASTEXITCODE -ne 0 -or -not ($leanOut -join "`n").Contains('Main path (new project docs, 17 files)')) { throw "Lean layout should pass the gate:`n$($leanOut -join "`n")" }
     Remove-Item -LiteralPath $lean -Recurse -Force
     # Execute the real standalone-copy block with workspace-local targets, avoiding global installs.
     $tokens = $null; $parseErrors = $null
@@ -115,7 +130,7 @@ try {
         finally { $ErrorActionPreference = $old }
     }
     $set = 'build/audit-set'
-    foreach ($d in "$set/bad/docs/specs", "$set/bad/tests", "$set/json-array/docs", "$set/json-broken/docs", 'build/audit-good/docs/specs', 'build/audit-good/tests', "$set/bad/.claude/skills/x", 'build/audit-good/.claude/skills/x') {
+    foreach ($d in "$set/bad/docs/specs", "$set/bad/docs/plans", 'build/audit-good/docs/plans', "$set/bad/tests", "$set/json-array/docs", "$set/json-broken/docs", 'build/audit-good/docs/specs', 'build/audit-good/tests', "$set/bad/.claude/skills/x", 'build/audit-good/.claude/skills/x') {
         New-Item -ItemType Directory -Force -Path (Join-Path $fixture $d) | Out-Null
     }
     $row = { param($id) "| **$id** | main | x | y | unit | ``[]`` |" }
@@ -129,23 +144,40 @@ try {
     Write-FixtureFile "$set/json-array/docs/features.json" '[]'
     Write-FixtureFile "$set/json-broken/AGENTS.md" "# B`n"
     Write-FixtureFile "$set/json-broken/docs/features.json" '{"features":['
+    # Bug ledger: the filled template (Vietnamese labels) must pass silently; the same entry without its resolution field must warn.
+    $ledger = [IO.File]::ReadAllText((Join-Path $root 'templates/docs/conflicts-and-bugs.md')) -replace '<sha>', 'abc1234' -replace '<kit-missed[^>]*>', 'kit-caught' -replace '<[^<>\r\n]+>', 'x'
+    Write-FixtureFile 'build/audit-good/docs/conflicts-and-bugs.md' $ledger
+    Write-FixtureFile "$set/bad/docs/conflicts-and-bugs.md" ((($ledger -split "`n") | Where-Object { $_ -notmatch '\(Resolution\)' }) -join "`n")
+    # Analyze / Converge by AC id. FLOW has a plan: AC03 is uncovered, AC04 and AC05 are done (no test / manual), AC09 is unknown.
+    Write-FixtureFile "$set/bad/docs/specs/SPEC-FLOW.md" ((& $row 'FLOW-AC01'), (& $row 'FLOW-AC02'), (& $row 'FLOW-AC03'), '| FLOW-AC04 | main | x | y | unit | `[x]` |', '| FLOW-AC05 | main | x | y | manual | `[x]` |' -join "`n")
+    Write-FixtureFile "$set/bad/docs/plans/01-plan.md" 'T-01: FLOW-AC01..AC02. T-02: FLOW-AC08. Other repo: ZED-AC01.'
+    Write-FixtureFile "$set/bad/tests/test_flow.py" "def test_FLOW_AC01(): pass`ndef test_FLOW_AC09(): pass`n"
     $r = Invoke-Audit @('-Root', (Join-Path $fixture $set), '-Strict')
     if ($r[0] -ne 1) { throw "audit -Strict should fail broken projects:`n$($r[1])" }
     $expect = '[PLACEHOLDER]', '[ENFORCE]', 'scripts\missing.ps1', 'scripts\gone.ps1', '[PATH]', 'APP-AC01 appears twice in one table', 'APP-AC10 is defined in several specs',
-        'APP-AC01 is passing without evidence', 'APP-AC01 appears twice.', 'APP-AC1 is not defined', "status 'done'", 'must be an object with a "features" array', 'not valid JSON', '[GOTCHA-IFF]', '[GOTCHA-LEN]'
+        'APP-AC01 is passing without evidence', 'APP-AC01 appears twice.', 'APP-AC1 is not defined', "status 'done'", 'must be an object with a "features" array', 'not valid JSON', '[GOTCHA-IFF]', '[GOTCHA-LEN]', "'BUG-01 - x: x': no resolution field",
+        'no spec defines: FLOW-AC08. Fix', 'no plan covers: FLOW-AC03. Add', 'no test names them: APP-AC01, FLOW-AC04. Put', 'no spec defines: FLOW-AC09. The'
     foreach ($msg in $expect) { if (-not $r[1].Contains($msg)) { throw "audit missed '$msg'`n$($r[1])" } }
     Write-FixtureFile 'build/audit-good/AGENTS.md' "# App`nnpm test`n`n**Never**`n- Commit secrets. [enforced: deny]`n"
     Write-FixtureFile 'build/audit-good/docs/specs/SPEC-01.md' ((& $row 'APP-AC01'), '', '| AC | Test | Command | Result |', '| **APP-AC01** | a.test.ts:1 | npm test | PASS |' -join "`n")
     Write-FixtureFile 'build/audit-good/docs/specs/README.md' '| APP-AC01 | see SPEC-01 |'
-    Write-FixtureFile 'build/audit-good/tests/fake.ps1' "`$p = `"$gone`""
+    Write-FixtureFile 'build/audit-good/tests/fake.ps1' "`$p = `"$gone`" # APP-AC01"
+    Write-FixtureFile 'build/audit-good/docs/plans/01-plan.md' 'T-01: APP-AC01'
     Write-FixtureFile 'build/audit-good/.claude/skills/x/SKILL.md' "# X`n`n## Gotchas`n`n<!-- note -->`n`n- [iff npm run migrate] lock timeout -> parallel run -> run alone`n`n## Next`n- plain bullet outside Gotchas`n"
     Write-FixtureFile 'build/audit-good/docs/features.json' '{"features":[{"id":"APP-AC01","status":"passing","evidence":"npm test -> 3 passed","verify_cmd":"npm test"}]}'
     $r = Invoke-Audit @('-Root', (Join-Path $fixture 'build/audit-good'), '-Strict')
     if ($r[0] -ne 0 -or $r[1] -match '(ERR  |WARN )\[' -or -not $r[1].Contains('audit-good  ERR=0 WARN=0')) { throw "audit should pass a clean project audited as its own -Root:`n$($r[1])" }
+    # The kit keeps its own bug ledger to the rule it ships (C18 bug-ledger).
+    $r = Invoke-Audit @($root)
+    if ($r[1] -match '\[LEDGER\]') { throw "the kit's own docs/conflicts-and-bugs.md fails its ledger audit:`n$($r[1])" }
+
+    $r = & $shell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'scripts/test-kit-evidence.ps1') 2>&1 | Out-String
+    if ($LASTEXITCODE -ne 0) { throw "test-kit-evidence.ps1 failed:`n$r" }
 
     # eval-gate: GUARD-style regression gate on saved result matrices (no model calls).
     $gate = Join-Path $fixture 'scripts/eval-gate.ps1'
     $gateLedger = Join-Path $fixture 'evals/rejected-edits.jsonl'
+    Remove-Item -LiteralPath $gateLedger -ErrorAction SilentlyContinue  # the copy carries the kit's real ledger
     function Invoke-Gate([string[]]$GateArgs) {
         $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
         try { $o = & $shell -NoProfile -ExecutionPolicy Bypass -File $gate @GateArgs 2>&1 | Out-String; return @($LASTEXITCODE, $o) }

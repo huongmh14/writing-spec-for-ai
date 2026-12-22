@@ -57,16 +57,30 @@ Each task doesn't just list test commands — it must declare the **planned test
 
 ## 5. Present plan and fix the assigned batch
 
-Present the table `ID | Visible behavior | Blocked by | AC-ID | How to demo`. The user picks outcomes/scope; the AI is responsible for checking dependency edges and feasibility via code/tests — don't make the user approve out-of-expertise technical details.
+Present the table `ID | Visible behavior | Blocked by | AC-ID | How to demo`, then recommend which task to start with and why. The user picks outcomes/scope; the AI is responsible for checking dependency edges and feasibility via code/tests — don't make the user approve out-of-expertise technical details.
 
 - With clearly assigned scope, record the batch and continue — don't re-ask. Without implementation direction, only hand over the plan; an approved plan doesn't auto-permit running everything.
 - When the batch finishes: update to `Awaiting verification`, report **result · demo/evidence · unverified items · stopped point**, then stop. `[~]` unverified is not enough to move the spec to `Done`.
 - Changing behavior/spec/security risk or schema outside assigned scope → update scope before doing that part; don't block independently assigned parts.
+
+## 6. Analyze: compare spec, plan and tasks before coding
+
+Run it when the plan has two or more tasks, or the work is high risk, and again after the spec or plan changes. One small low-risk task needs only one line: the example, the test and the file scope say the same thing.
+
+First run the kit's `scripts/audit-project.ps1 <project>` and read its `[ANALYZE]` lines (IDs only). Then a clean-session reviewer gets the spec, plan and tasks, without the author's explanation:
+
+| Compare | Question | If not |
+|---|---|---|
+| Spec → tasks | Does every must REQ/AC, including error and two-people-at-once cases, have a task and a check that would fail without it? | Add the task or check |
+| Tasks → spec | Does every task, dependency and schema change serve a REQ/AC or `D-xx`? | Drop it, or ask the user |
+| Same meaning | Do the three agree on numbers, limits, names, order and what the user sees? | The spec wins; if the spec is wrong, ask the user |
+
+Report `Analyze: n/n AC covered · extra … · contradictions … · reviewer mode`. Do not code a part with an open gap. Ask the user only about business outcomes. After coding, [Converge](../auto-guide/references/routing-guidance.md#implementing-a-change-in-behavior) compares the code with the same spec.
 
 ## Check before done
 
 - [ ] Every `REQ` and `AC` in the spec's scope belongs to at least one task.
 - [ ] Each task is a verifiable vertical slice (or a step in an Expand–Migrate–Contract chain).
 - [ ] Each task has explicit `Blocked by` and a Verify command tied to `AC-ID`.
-- [ ] No dependency cycles in the task graph.
+- [ ] No dependency cycles in the task graph; Analyze (section 6) has no open gap.
 - [ ] Plan links to a current batch in `docs/progress.md`; doesn't self-approve ready batches/tasks or infer authority from old HANDOFFs.

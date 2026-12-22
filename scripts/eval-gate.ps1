@@ -84,6 +84,12 @@ if ($Run -or $BuildOnly) {
         }
     }
     if ($BuildOnly) { Write-Host "Built $(@($suite.evals).Count) cases in $cases"; exit 0 }
+    # The scaffold runs through `bash`. On Windows that can be the WSL stub, which fails every case with files; those
+    # runs then count as failed and the gate blames the kit (ENV-001). Check it before paying for a run.
+    $bashOk = try { (bash -c 'printf %s aGk= | base64 -d' 2>$null) -eq 'hi' } catch { $false }
+    if (@($suite.evals | Where-Object { $_.files }).Count -and -not $bashOk) {
+        throw "bash on PATH cannot run the fixture scaffold (WSL stub?). Put the bin folder of Git for Windows first on PATH."
+    }
 
     $out = Join-Path ([IO.Path]::GetTempPath()) ('kit-eval-' + [guid]::NewGuid().ToString('N'))
     $raw = "$out.json"

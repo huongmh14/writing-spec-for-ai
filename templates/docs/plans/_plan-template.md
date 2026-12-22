@@ -14,6 +14,8 @@ Cập nhật: YYYY-MM-DD. Spec: SPEC-… (Ready). Thiết kế: <link>. Quyết 
 | `T-02` | | XXX-R02, XXX-AC03 | `None` | [P] với `T-01` | `feat/SPEC-XXX-<phần>` | `[]` |
 | `T-03` | | XXX-R03, XXX-AC04 | `T-01, T-02` | — | `feat/SPEC-XXX-<phần>` | `[]` |
 
+**Đối chiếu trước khi code (Analyze, khi có từ 2 task hoặc rủi ro cao):** <n/n AC có task và phép kiểm> · task không phục vụ AC nào: <không có | mã task> · chỗ spec, plan, task nói khác nhau: <không có | nêu rõ> · người soát: <chéo model | phiên sạch | chưa soát>. Còn chỗ hở thì chưa code phần đó.
+
 ## 2. Thứ tự và lý do
 
 1. `<T-01>` trước vì `<phụ thuộc/prefactoring/rủi ro>`.
@@ -28,7 +30,7 @@ Cập nhật: YYYY-MM-DD. Spec: SPEC-… (Ready). Thiết kế: <link>. Quyết 
 - **Đổi schema:** migration (Expand–Migrate–Contract); <đồng bộ schema phụ>; mục trong `docs/upgrade/<ver>.md`.
 - **Đổi API công khai:** contract máy đọc; changeset; mục nâng cấp.
 - **Chạm bảo mật:** đối chiếu phạm vi đã duyệt trước khi code; chỉ hỏi nếu chưa được giao, nêu rõ trong PR.
-- **Kết thúc đợt:** cập nhật `../progress.md` sang `Chờ kiểm chứng`, đưa bằng chứng rồi dừng; không tự lấy task tiếp theo trong danh sách task sẵn sàng.
+- **Kết thúc đợt:** so hai chiều code với spec (Converge: thiếu · thừa · khác), cập nhật `../progress.md` sang `Chờ kiểm chứng`, đưa bằng chứng rồi dừng; không tự lấy task tiếp theo trong danh sách task sẵn sàng.
 
 ## 5. Chi tiết từng task (con trỏ ngữ cảnh cho subagent)
 

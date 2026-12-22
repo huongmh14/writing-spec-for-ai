@@ -35,6 +35,8 @@ do_not_use:
 
 ## Required procedure
 
+**Risk first:** if the idea touches money, points, stock, permissions, personal data or two people changing one record, tell the user it is high risk, then follow [routing guidance](../auto-guide/references/routing-guidance.md#implementing-a-change-in-behavior) and the full `writing-spec-for-ai` process at any repo size.
+
 Before analysis, MUST read [the procedure](references/procedure.md). It covers information gathering, feasibility, scale, maintainability, spec drafting and feedback.
 
 

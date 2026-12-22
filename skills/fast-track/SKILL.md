@@ -19,12 +19,14 @@ Evidence: in a measured research project the user removed subagents and review g
 
 - Stable requirements, several contributors, external release or acceptance contract → use `writing-spec-for-ai`.
 - Fewer than 50 files and no experiments → use `writing-spec-simple`.
+- Real money, points, stock, permissions or personal data are touched → use `writing-spec-for-ai` for that part, at any size.
 
-## Keep (3 files, nothing else is required)
+## Keep (3 files while working, 1 at handoff)
 
 1. `AGENTS.md` ≤ 60 lines: current goal, run/test commands, data-leak rules, "what counts as a result".
 2. `docs/progress.md` ≤ 5 KB: per experiment `hypothesis → run → result (number) → next decision`, plus stop point. Old entries go to `docs/progress-archive/`.
-3. `docs/conflicts-and-bugs.md`: each entry has date, root cause, fix, a runnable check, and commit SHA or `no commit: <reason>`, and a kit signal per `references/kit-evidence.md`.
+3. `docs/conflicts-and-bugs.md`: one `## ID` entry per bug with every field of `templates/docs/conflicts-and-bugs.md` (commit may be `no commit: <reason>`); `scripts/audit-project.ps1` shows no `[LEDGER]` warning.
+4. `docs/measure.md`: one entry when a result is handed over or the experiment stops, per `templates/docs/measure.md` of the kit. End with its one question to the user.
 
 ## Skip
 
@@ -40,4 +42,4 @@ Evidence: in a measured research project the user removed subagents and review g
 
 ## Graduate to the full process when
 
-A result is promoted to a product, a second contributor joins, or the same rule is broken twice → switch to `writing-spec-for-ai` Profile S/M and keep these 3 files as inputs.
+A result is promoted to a product, a second contributor joins, or the same rule is broken twice → switch to `writing-spec-for-ai` Profile S/M and keep these files as inputs.

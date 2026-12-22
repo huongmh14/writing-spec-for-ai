@@ -97,7 +97,7 @@ sequenceDiagram
 | `[x]` | test xanh và có bằng chứng lệnh/kết quả; có CI thì trong PR làm AC đó (bảng bằng chứng chạy test) |
 | `[~]` | chưa kiểm chứng — ghi lý do, người/cách đóng; chặn `Done` |
 
-Mỗi AC có một `Lệnh kiểm` trả exit 0 khi đạt, để agent tự kiểm (và chạy được bằng `/goal` khi không giám sát). Dự án có `docs/features.json`: bỏ hai cột `Lệnh kiểm` và `Trạng thái` ở bảng dưới; chúng chỉ ghi ở đó (`verify_cmd`, `[x]` = `passing`, `[~]` = `unverified`).
+Mỗi AC có một `Lệnh kiểm` trả exit 0 khi đạt, để agent tự kiểm (và chạy được bằng `/goal` khi không giám sát). Dự án có `docs/features.json`: bỏ hai cột `Lệnh kiểm` và `Trạng thái` ở bảng dưới; chúng chỉ ghi ở đó (`verify_cmd`, `[x]` = `passing`, `[~]` = `unverified`). Bảng chỉ chứa AC `must` của bản này; AC để sau ghi một dòng ở **Ngoài phạm vi** kèm `later`, không chặn `Done`.
 
 ### Bảng kiểm thử — duyệt trước khi code (Visible Test Matrix)
 

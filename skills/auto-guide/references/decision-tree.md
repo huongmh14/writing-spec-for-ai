@@ -5,6 +5,8 @@ Visual decision tree for auto-guide detection.
 ```
 User request → Analyze context
 │
+├─ Shared high-risk behavior change? → full spec workflow, any project size
+│
 ├─ Signal: bug/error/failure?
 │  └─ YES → systematic-debugging
 │
@@ -16,7 +18,7 @@ User request → Analyze context
 │  └─ Project >= 50 files → writing-spec-for-ai
 │
 ├─ Signal: has requirements/spec?
-│  ├─ Small task → code directly
+│  ├─ Small behavior change → use the acceptance workflow below
 │  └─ Large task → writing-plans
 │
 ├─ Signal: review/PR/branch?
@@ -45,12 +47,12 @@ User request → Analyze context
 
 ## Signal Priority Order
 
-When multiple signals fire, prioritize in this order:
+When multiple signals fire, a [high-risk change](routing-guidance.md#implementing-a-change-in-behavior) goes to the full spec workflow first, even when it is phrased as a bug or a quick demo. Otherwise prioritize in this order:
 
 1. **Bug/Error** → systematic-debugging (highest priority)
 2. **First time/Explore** → explore
 3. **New project/Docs** → writing-spec-simple or writing-spec-for-ai
-4. **Requirements/Plan** → writing-plans or code directly
+4. **Requirements/Plan** → [acceptance workflow](routing-guidance.md#implementing-a-change-in-behavior), plus writing-plans for larger changes
 5. **Review** → code-review
 6. **Refactor** → safe-refactor
 7. **TDD** → tdd

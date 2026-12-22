@@ -70,7 +70,7 @@ I will:
 3. Write the plan at docs/superpowers/plans/
 4. Review the plan with you
 
-Do you agree? Or do you want to code directly because the task is simple?
+For a small behavior change, start with one input and the result you expect to see.
 ```
 
 ---
